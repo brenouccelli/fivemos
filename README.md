@@ -1,107 +1,107 @@
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="imagens/fivem-os-cubo.png"><img src="imagens/fivem-os-cubo.png" width="96" height="96" alt=""></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="images/fivem-os-cube.png"><img src="images/fivem-os-cube.png" width="96" height="96" alt=""></picture>
 </p>
 
 <h1 align="center">Fivem OS v2</h1>
 
-<p align="center">Windows 10 enxuto para jogar FiveM</p>
+<p align="center">Slimmed-down Windows 10 for playing FiveM</p>
 
 <p align="center">
-  <a href="https://drive.usercontent.google.com/download?id=1QyG7N09rCfxk2quC27ntBedss-LpHtwv&amp;export=download&amp;confirm=t"><img src="imagens/baixar.png" width="84" height="60" alt="Download"></a>
+  <a href="https://drive.usercontent.google.com/download?id=1QyG7N09rCfxk2quC27ntBedss-LpHtwv&amp;export=download&amp;confirm=t"><img src="images/download.png" width="84" height="60" alt="Download"></a>
 </p>
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="imagens/icones/escuro/tamanho.png"><img src="imagens/icones/claro/tamanho.png" width="20" height="20" align="absmiddle" alt=""></picture> 1,51 GB &nbsp;&nbsp;
-  <picture><source media="(prefers-color-scheme: dark)" srcset="imagens/icones/escuro/windows.png"><img src="imagens/icones/claro/windows.png" width="20" height="20" align="absmiddle" alt=""></picture> Windows 10 22H2, 64 bits, em inglês
+  <picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/size.png"><img src="images/icons/light/size.png" width="20" height="20" align="absmiddle" alt=""></picture> 1.5 GB &nbsp;&nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/windows.png"><img src="images/icons/light/windows.png" width="20" height="20" align="absmiddle" alt=""></picture> Windows 10 22H2, 64-bit, in English
 </p>
 
 <p align="center">
-  <img src="imagens/instalacao.gif" width="640" alt="Janela do primeiro login da Fivem OS instalando os programas, com a barra de 0 a 100%">
+  <img src="images/setup.gif" width="640" alt="First login window of Fivem OS installing the programs, with a bar from 0 to 100%">
 </p>
 
-No primeiro login, uma janela com uma barra de 0 a 100% instala os programas, aplica os ajustes e reinicia o PC sozinha.
+On the first login, a window with a bar from 0 to 100% installs the programs, applies the tweaks and restarts the PC by itself.
 
-## O que vem e o que não vem
+## What is in it and what is not
 
-<!-- Os ícones ficam dentro de <picture> para o GitHub não abrir a imagem quando alguém toca neles -->
+<!-- The icons are inside <picture> so that GitHub does not open the image when someone taps them -->
 
 <table>
-  <tr><th colspan="3" align="left">Programas</th></tr>
+  <tr><th colspan="3" align="left">Programs</th></tr>
   <tr>
-    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/icones/escuro/fivem.png"><img src="imagens/icones/claro/fivem.png" width="32" height="32" alt=""></picture><br>FiveM</td>
-    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/icones/escuro/rockstar.png"><img src="imagens/icones/claro/rockstar.png" width="32" height="32" alt=""></picture><br>Rockstar Launcher</td>
-    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/icones/escuro/steam.png"><img src="imagens/icones/claro/steam.png" width="32" height="32" alt=""></picture><br>Steam</td>
+    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/fivem.png"><img src="images/icons/light/fivem.png" width="32" height="32" alt=""></picture><br>FiveM</td>
+    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/rockstar.png"><img src="images/icons/light/rockstar.png" width="32" height="32" alt=""></picture><br>Rockstar Launcher</td>
+    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/steam.png"><img src="images/icons/light/steam.png" width="32" height="32" alt=""></picture><br>Steam</td>
   </tr>
   <tr>
-    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/icones/escuro/discord.png"><img src="imagens/icones/claro/discord.png" width="32" height="32" alt=""></picture><br>Discord</td>
-    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/icones/escuro/chrome.png"><img src="imagens/icones/claro/chrome.png" width="32" height="32" alt=""></picture><br>Chrome</td>
-    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/icones/escuro/spotify.png"><img src="imagens/icones/claro/spotify.png" width="32" height="32" alt=""></picture><br>Spotify Lite</td>
+    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/discord.png"><img src="images/icons/light/discord.png" width="32" height="32" alt=""></picture><br>Discord</td>
+    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/chrome.png"><img src="images/icons/light/chrome.png" width="32" height="32" alt=""></picture><br>Chrome</td>
+    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/spotify.png"><img src="images/icons/light/spotify.png" width="32" height="32" alt=""></picture><br>Spotify Lite</td>
   </tr>
   <tr>
-    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/icones/escuro/7zip.png"><img src="imagens/icones/claro/7zip.png" width="32" height="32" alt=""></picture><br>7-Zip</td>
-    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/icones/escuro/klite.png"><img src="imagens/icones/claro/klite.png" width="32" height="32" alt=""></picture><br>K-Lite</td>
-    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/icones/escuro/visualc.png"><img src="imagens/icones/claro/visualc.png" width="32" height="32" alt=""></picture><br>Visual C++ 2015-2022</td>
+    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/7zip.png"><img src="images/icons/light/7zip.png" width="32" height="32" alt=""></picture><br>7-Zip</td>
+    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/klite.png"><img src="images/icons/light/klite.png" width="32" height="32" alt=""></picture><br>K-Lite</td>
+    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/visualc.png"><img src="images/icons/light/visualc.png" width="32" height="32" alt=""></picture><br>Visual C++ 2015-2022</td>
   </tr>
-  <tr><th colspan="3" align="left">Ajustes</th></tr>
+  <tr><th colspan="3" align="left">Tweaks</th></tr>
   <tr>
-    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/icones/escuro/energia.png"><img src="imagens/icones/claro/energia.png" width="32" height="32" alt=""></picture><br>Plano de energia promax</td>
-    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/icones/escuro/tela-cheia.png"><img src="imagens/icones/claro/tela-cheia.png" width="32" height="32" alt=""></picture><br>FSO desligado no FiveM e no GTA&nbsp;V</td>
-    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/icones/escuro/prioridade.png"><img src="imagens/icones/claro/prioridade.png" width="32" height="32" alt=""></picture><br>GTA&nbsp;V em prioridade alta</td>
-  </tr>
-  <tr>
-    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/icones/escuro/usb.png"><img src="imagens/icones/claro/usb.png" width="32" height="32" alt=""></picture><br>Rede e USB sem economia de energia</td>
-    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/icones/escuro/telemetria.png"><img src="imagens/icones/claro/telemetria.png" width="32" height="32" alt=""></picture><br>Sem telemetria</td>
-    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/icones/escuro/servicos.png"><img src="imagens/icones/claro/servicos.png" width="32" height="32" alt=""></picture><br>Menos serviços</td>
-  </tr>
-  <tr><th colspan="3" align="left">Não vem</th></tr>
-  <tr>
-    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/icones/escuro/update.png"><img src="imagens/icones/claro/update.png" width="32" height="32" alt=""></picture><br>Windows Update</td>
-    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/icones/escuro/store.png"><img src="imagens/icones/claro/store.png" width="32" height="32" alt=""></picture><br>Microsoft Store</td>
-    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/icones/escuro/defender.png"><img src="imagens/icones/claro/defender.png" width="32" height="32" alt=""></picture><br>Defender (sem antivírus)</td>
+    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/power.png"><img src="images/icons/light/power.png" width="32" height="32" alt=""></picture><br>promax power plan</td>
+    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/fullscreen.png"><img src="images/icons/light/fullscreen.png" width="32" height="32" alt=""></picture><br>FSO off in FiveM and GTA&nbsp;V</td>
+    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/priority.png"><img src="images/icons/light/priority.png" width="32" height="32" alt=""></picture><br>GTA&nbsp;V at high priority</td>
   </tr>
   <tr>
-    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/icones/escuro/onedrive.png"><img src="imagens/icones/claro/onedrive.png" width="32" height="32" alt=""></picture><br>Edge e OneDrive</td>
-    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/icones/escuro/impressora.png"><img src="imagens/icones/claro/impressora.png" width="32" height="32" alt=""></picture><br>Impressora</td>
-    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/icones/escuro/redefinir.png"><img src="imagens/icones/claro/redefinir.png" width="32" height="32" alt=""></picture><br>“Redefinir este PC”</td>
+    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/usb.png"><img src="images/icons/light/usb.png" width="32" height="32" alt=""></picture><br>No power saving on network and USB</td>
+    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/telemetry.png"><img src="images/icons/light/telemetry.png" width="32" height="32" alt=""></picture><br>No telemetry</td>
+    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/services.png"><img src="images/icons/light/services.png" width="32" height="32" alt=""></picture><br>Fewer services</td>
+  </tr>
+  <tr><th colspan="3" align="left">Not included</th></tr>
+  <tr>
+    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/update.png"><img src="images/icons/light/update.png" width="32" height="32" alt=""></picture><br>Windows Update</td>
+    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/store.png"><img src="images/icons/light/store.png" width="32" height="32" alt=""></picture><br>Microsoft Store</td>
+    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/defender.png"><img src="images/icons/light/defender.png" width="32" height="32" alt=""></picture><br>Defender (no antivirus)</td>
+  </tr>
+  <tr>
+    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/onedrive.png"><img src="images/icons/light/onedrive.png" width="32" height="32" alt=""></picture><br>Edge and OneDrive</td>
+    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/printer.png"><img src="images/icons/light/printer.png" width="32" height="32" alt=""></picture><br>Printer</td>
+    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/reset.png"><img src="images/icons/light/reset.png" width="32" height="32" alt=""></picture><br>“Reset this PC”</td>
   </tr>
 </table>
 
-FiveM, Rockstar, Steam, Discord, Chrome e Spotify Lite são baixados no primeiro login, então o PC precisa de internet. O resto já vem na ISO. Bluetooth, Wi-Fi, controles e a pesquisa do Iniciar continuam funcionando.
+FiveM, Rockstar, Steam, Discord, Chrome and Spotify Lite are downloaded on the first login, so the PC needs internet. The rest is already in the ISO. Bluetooth, Wi-Fi, controllers and the Start search still work.
 
-## Como instalar
+## How to install
 
 > [!WARNING]
-> - <picture><source media="(prefers-color-scheme: dark)" srcset="imagens/icones/escuro/paginacao.png"><img src="imagens/icones/claro/paginacao.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Sem arquivo de paginação.** Se o jogo fechar por falta de memória, ligue em *Advanced system settings › Performance › Advanced › Virtual memory*.
-> - <picture><source media="(prefers-color-scheme: dark)" srcset="imagens/icones/escuro/protecoes.png"><img src="imagens/icones/claro/protecoes.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Proteções desligadas:** Spectre/Meltdown, SEHOP e CFG. Cuidado com mod e programa baixado.
-> - <picture><source media="(prefers-color-scheme: dark)" srcset="imagens/icones/escuro/net.png"><img src="imagens/icones/claro/net.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Sem .NET Framework 3.5.** Só programas bem antigos pedem.
+> - <picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/page-file.png"><img src="images/icons/light/page-file.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **No page file.** If the game closes because it ran out of memory, turn it on in *Advanced system settings › Performance › Advanced › Virtual memory*.
+> - <picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/protections.png"><img src="images/icons/light/protections.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Protections off:** Spectre/Meltdown, SEHOP and CFG. Be careful with downloaded mods and programs.
+> - <picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/net.png"><img src="images/icons/light/net.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **No .NET Framework 3.5.** Only very old programs ask for it.
 
-1. [<picture><source media="(prefers-color-scheme: dark)" srcset="imagens/icones/escuro/baixar.png"><img src="imagens/icones/claro/baixar.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Baixe a ISO.**](https://drive.usercontent.google.com/download?id=1QyG7N09rCfxk2quC27ntBedss-LpHtwv&export=download&confirm=t) Em Propriedades, ela tem 1.629.519.872 bytes.
-2. <picture><source media="(prefers-color-scheme: dark)" srcset="imagens/icones/escuro/usb.png"><img src="imagens/icones/claro/usb.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Grave no pen drive** com o Rufus (desmarque as opções do Windows que ele oferece) ou com o Ventoy.
-3. <picture><source media="(prefers-color-scheme: dark)" srcset="imagens/icones/escuro/instalar.png"><img src="imagens/icones/claro/instalar.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Instale do zero.** Dê boot pelo pen drive. Atualizar por cima não funciona.
-4. <picture><source media="(prefers-color-scheme: dark)" srcset="imagens/icones/escuro/login.png"><img src="imagens/icones/claro/login.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Espere o primeiro login.** Com internet, a barra vai até 100% e o PC reinicia sozinho.
-5. <picture><source media="(prefers-color-scheme: dark)" srcset="imagens/icones/escuro/video.png"><img src="imagens/icones/claro/video.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Instale o driver de vídeo** pelo site da NVIDIA, da AMD ou da Intel.
+1. [<picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/download.png"><img src="images/icons/light/download.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Download the ISO.**](https://drive.usercontent.google.com/download?id=1QyG7N09rCfxk2quC27ntBedss-LpHtwv&export=download&confirm=t) It is 1.5 GB.
+2. <picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/usb.png"><img src="images/icons/light/usb.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Write it to a USB drive** with Rufus (uncheck the Windows options it offers) or with Ventoy.
+3. <picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/install.png"><img src="images/icons/light/install.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Do a clean install.** Boot from the USB drive. Upgrading over your current Windows does not work.
+4. <picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/login.png"><img src="images/icons/light/login.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Wait for the first login.** With internet, the bar goes to 100% and the PC restarts by itself. This window is in Portuguese.
+5. <picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/video.png"><img src="images/icons/light/video.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Install the video driver** from the NVIDIA, AMD or Intel website.
 
-## Neste repositório
+## In this repository
 
 <table>
-  <tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/icones/escuro/suporte.png"><img src="imagens/icones/claro/suporte.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; <a href="Support"><code>Support</code></a><br>Arquivos <code>.bat</code> para ativar e desativar Bluetooth, WiFi, impressora, notificações, UAC e outras partes do Windows</td></tr>
-  <tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/icones/escuro/site.png"><img src="imagens/icones/claro/site.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; <a href="docs"><code>docs</code></a><br>O site de download. Se a pasta mudar de nome, ele sai do ar</td></tr>
-  <tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/icones/escuro/imagens.png"><img src="imagens/icones/claro/imagens.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; <a href="imagens"><code>imagens</code></a><br>As imagens desta página</td></tr>
+  <tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/support.png"><img src="images/icons/light/support.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; <a href="Support"><code>Support</code></a><br><code>.bat</code> files to enable and disable Bluetooth, WiFi, the printer, notifications, UAC and other parts of Windows</td></tr>
+  <tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/site.png"><img src="images/icons/light/site.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; <a href="docs"><code>docs</code></a><br>The download site. If this folder is renamed, the site goes offline</td></tr>
+  <tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/images.png"><img src="images/icons/light/images.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; <a href="images"><code>images</code></a><br>The images of this page</td></tr>
   <tr><th align="left"><a href="ISO">ISO</a></th></tr>
-  <tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/icones/escuro/gerar-iso.png"><img src="imagens/icones/claro/gerar-iso.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; <a href="ISO/Corrigir-ISO"><code>Corrigir-ISO</code></a><br>Pega uma ISO da Fivem OS e gera a próxima versão (<a href="ISO/Corrigir-ISO/LEIA-ME.txt">LEIA-ME</a>)</td></tr>
-  <tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/icones/escuro/salvar.png"><img src="imagens/icones/claro/salvar.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; <a href="ISO/Salvar-ISO"><code>Salvar-ISO</code></a><br>Gera a ISO de novo a partir do pen drive de instalação</td></tr>
-  <tr><th align="left"><a href="Consertos-e-testes">Consertos-e-testes</a></th></tr>
-  <tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/icones/escuro/conserto.png"><img src="imagens/icones/claro/conserto.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; <a href="Consertos-e-testes/Consertar%20pesquisa%20e%20print"><code>Consertar pesquisa e print</code></a><br>Conserta a pesquisa do Iniciar e o print num PC instalado com a ISO</td></tr>
-  <tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/icones/escuro/script.png"><img src="imagens/icones/claro/script.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; <a href="Consertos-e-testes/Consertar%20em%20outro%20Windows.ps1"><code>Consertar em outro Windows.ps1</code></a><br>Conserta o Iniciar e o print num Windows que não veio da ISO</td></tr>
-  <tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/icones/escuro/script-iso.png"><img src="imagens/icones/claro/script-iso.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; <a href="Consertos-e-testes/Consertar%20direto%20na%20ISO.ps1"><code>Consertar direto na ISO.ps1</code></a><br>Faz os consertos do Iniciar e do print direto numa ISO</td></tr>
-  <tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/icones/escuro/pesquisa.png"><img src="imagens/icones/claro/pesquisa.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; <a href="Consertos-e-testes/Testar%20pesquisa%20do%20Iniciar"><code>Testar pesquisa do Iniciar</code></a><br>Testa se a pesquisa do Iniciar funciona com o indexador desligado</td></tr>
-  <tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/icones/escuro/gerenciador.png"><img src="imagens/icones/claro/gerenciador.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; <a href="Consertos-e-testes/Testar%20Gerenciador%20de%20Tarefas.bat"><code>Testar Gerenciador de Tarefas.bat</code></a><br>Procura por que o Gerenciador de Tarefas dá erro ao fechar</td></tr>
+  <tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/build-iso.png"><img src="images/icons/light/build-iso.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; <a href="ISO/Build-ISO"><code>Build-ISO</code></a><br>Takes a Fivem OS ISO and builds the next version (<a href="ISO/Build-ISO/README.txt">README</a>)</td></tr>
+  <tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/save.png"><img src="images/icons/light/save.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; <a href="ISO/Save-ISO"><code>Save-ISO</code></a><br>Builds the ISO again from the installation USB drive</td></tr>
+  <tr><th align="left"><a href="Fixes-and-tests">Fixes-and-tests</a></th></tr>
+  <tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/fix.png"><img src="images/icons/light/fix.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; <a href="Fixes-and-tests/Fix%20search%20and%20screenshots"><code>Fix search and screenshots</code></a><br>Fixes the Start search and screenshots on a PC installed from the ISO</td></tr>
+  <tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/script.png"><img src="images/icons/light/script.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; <a href="Fixes-and-tests/Fix%20another%20Windows.ps1"><code>Fix another Windows.ps1</code></a><br>Fixes Start and screenshots on a Windows that did not come from the ISO</td></tr>
+  <tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/script-iso.png"><img src="images/icons/light/script-iso.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; <a href="Fixes-and-tests/Fix%20the%20ISO%20directly.ps1"><code>Fix the ISO directly.ps1</code></a><br>Applies the Start and screenshot fixes directly to an ISO</td></tr>
+  <tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/search.png"><img src="images/icons/light/search.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; <a href="Fixes-and-tests/Test%20Start%20search"><code>Test Start search</code></a><br>Tests whether the Start search works with the indexer turned off</td></tr>
+  <tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/task-manager.png"><img src="images/icons/light/task-manager.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; <a href="Fixes-and-tests/Test%20Task%20Manager.bat"><code>Test Task Manager.bat</code></a><br>Looks for why Task Manager gives an error when it closes</td></tr>
 </table>
 
-Para gerar uma ISO nova, deixe a `Fivem OS v2.iso` na pasta `ISO/Corrigir-ISO` (ou em Downloads), dê dois cliques no `Corrigir-ISO.bat` e aceite o pedido de administrador. A `Fivem OS v3.iso` sai ao lado dela. Precisa de uns 20 GB livres no `C:`.
+To build a new ISO, put `Fivem OS v2.iso` in the `ISO/Build-ISO` folder (or in Downloads), double-click `Build-ISO.bat` and accept the administrator prompt. `Fivem OS v3.iso` comes out next to it. It needs about 20 GB free on `C:`.
 
-## Criadores
+## Creators
 
-**Ousado**, **Brenkz** e **QTA**
+**Ousado**, **Brenkz** and **QTA**
 
-<sub>Projeto não oficial, sem ligação com a Microsoft, o FiveM (Cfx.re) ou a Rockstar Games.</sub>
+<sub>Unofficial project, not affiliated with Microsoft, FiveM (Cfx.re) or Rockstar Games.</sub>

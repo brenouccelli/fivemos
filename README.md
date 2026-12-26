@@ -84,7 +84,7 @@ FiveM, Rockstar, Steam, Discord, Chrome e Spotify Lite são baixados no primeiro
 ## Neste repositório
 
 <table>
-  <tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/icones/escuro/suporte.png"><img src="imagens/icones/claro/suporte.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; <a href="Suporte"><code>Suporte</code></a><br>Arquivos <code>.bat</code> para ativar e desativar Bluetooth, WiFi, impressora, notificações, UAC e outras partes do Windows</td></tr>
+  <tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/icones/escuro/suporte.png"><img src="imagens/icones/claro/suporte.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; <a href="Support"><code>Support</code></a><br>Arquivos <code>.bat</code> para ativar e desativar Bluetooth, WiFi, impressora, notificações, UAC e outras partes do Windows</td></tr>
   <tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/icones/escuro/site.png"><img src="imagens/icones/claro/site.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; <a href="docs"><code>docs</code></a><br>O site de download. Se a pasta mudar de nome, ele sai do ar</td></tr>
   <tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="imagens/icones/escuro/imagens.png"><img src="imagens/icones/claro/imagens.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; <a href="imagens"><code>imagens</code></a><br>As imagens desta página</td></tr>
   <tr><th align="left"><a href="ISO">ISO</a></th></tr>

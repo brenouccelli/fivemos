@@ -1,25 +1,25 @@
-/* Mudou este arquivo, um js ou um ícone? Aumente todos os ?v= das 6 páginas (e o do certinho, aqui embaixo),
-   senão quem já abriu o site continua vendo o antigo por um tempo */
-/* ===== Cores ===== */
+/* Changed this file, a script or an icon? Raise every ?v= on the pages of both languages (and the one of the check mark,
+   below), otherwise people who already opened the site keep seeing the old version for a while */
+/* ===== Colors ===== */
 :root {
   color-scheme: dark;
-  --fundo: #1c1c1c;
-  --cinza-escuro: #242424;
-  --linha: #333;
-  --branco: #f2f2f2;
-  --texto: #c9c9c9;
-  --cinza: #909090;
-  --amarelo: #f9f1a5;
-  --verde: #16c60c;
+  --background: #1c1c1c;
+  --dark-gray: #242424;
+  --line: #333;
+  --white: #f2f2f2;
+  --text: #c9c9c9;
+  --gray: #909090;
+  --yellow: #f9f1a5;
+  --green: #16c60c;
   --discord: #5865f2;
-  --botao: #383838;
+  --button: #383838;
 
-  /* Tamanho dos movimentos nas animações. A versão leve, no fim do arquivo, zera eles */
-  --sobe: 22px;
-  --anda: 6px;
-  --abre: .92;
-  --vira: 12deg;
-  --puxa: -100%;
+  /* Size of the movements in the animations. The light version, at the end of the file, sets them to zero */
+  --rise: 22px;
+  --move: 6px;
+  --open: .92;
+  --turn: 12deg;
+  --pull: -100%;
 }
 
 /* ===== Base ===== */
@@ -34,8 +34,8 @@ body {
   min-height: 100vh;
   margin: 0;
   overflow-x: clip;
-  background: var(--fundo);
-  color: var(--branco);
+  background: var(--background);
+  color: var(--white);
   font: 16px/1.6 Inter, "Segoe UI", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -83,42 +83,42 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid var(--amarelo);
+  outline: 3px solid var(--yellow);
   outline-offset: 3px;
   border-radius: 4px;
 }
 
-/* Cada parte da página ocupa a largura toda (faixa) e o texto fica no meio (conteudo) */
-.faixa {
+/* Each part of the page takes the full width (band) and the text stays in the middle (content) */
+.band {
   padding-block: clamp(48px, 7vw, 96px);
   padding-left: max(5vw, 16px, env(safe-area-inset-left, 0px));
   padding-right: max(5vw, 16px, env(safe-area-inset-right, 0px));
 }
 
-.conteudo {
+.content {
   max-width: 1120px;
   margin-inline: auto;
 }
 
-.linha-em-cima {
-  border-top: 1px solid var(--linha);
+.line-above {
+  border-top: 1px solid var(--line);
 }
 
-.duas-colunas {
+.two-columns {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   gap: 0 clamp(28px, 5vw, 72px);
   align-items: baseline;
 }
 
-/* ===== Topo ===== */
-.topo {
+/* ===== Header ===== */
+.header {
   padding-top: 14px;
   padding-bottom: 0;
   color: #fff;
 }
 
-.topo .conteudo {
+.header .content {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -126,8 +126,8 @@ a {
   gap: 0 24px;
 }
 
-/* O nome vai em letra de logo: a mesma dos títulos, bem mais grossa e em maiúsculas */
-.marca {
+/* The name uses logo lettering: the same font as the headings, much bolder and in capitals */
+.brand {
   display: inline-flex;
   align-items: center;
   gap: 9px;
@@ -137,7 +137,7 @@ a {
   text-decoration: none;
 }
 
-.redes {
+.socials {
   display: flex;
   gap: 10px;
 }
@@ -158,17 +158,30 @@ a {
 
 .btn-github,
 .btn-bat {
-  background: var(--botao);
+  background: var(--button);
 }
 
 .btn-discord {
   background: var(--discord);
 }
 
-/* ===== Menu do lado =====
-   Abre embaixo do topo, por cima da página. O js/menu.js só acerta a altura (--menu-topo) com a página rolada */
+/* The other language. Text only, like the menu icon: the page stays the same */
+.btn-lang {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  min-height: 44px;
+  margin-right: -6px;
+  color: #fff;
+  font: 600 14px/1 Inter, sans-serif;
+  text-decoration: none;
+}
+
+/* ===== Side menu =====
+   Opens below the header, on top of the page. js/menu.js only sets its top (--menu-top) when the page is scrolled */
 .btn-menu,
-.menu-topo button {
+.menu-header button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -184,16 +197,16 @@ a {
   display: none;
   position: fixed;
   z-index: 1;
-  inset: var(--menu-topo, 72px) 0 0;
+  inset: var(--menu-top, 72px) 0 0;
   width: auto;
   height: auto;
   margin: 0;
   padding: 0;
   border: 0;
-  border-top: 1px solid var(--linha);
+  border-top: 1px solid var(--line);
   overflow: hidden;
   background: none;
-  color: var(--texto);
+  color: var(--text);
   transition: display .25s allow-discrete, overlay .25s allow-discrete;
 }
 
@@ -201,8 +214,8 @@ a {
   display: block;
 }
 
-/* O resto da tela escurece. Um toque ali fecha o menu */
-.menu-fora {
+/* The rest of the screen gets darker. A tap there closes the menu */
+.menu-backdrop {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -218,7 +231,7 @@ a {
   transition: opacity .25s;
 }
 
-.menu-painel {
+.menu-panel {
   display: flex;
   position: relative;
   flex-direction: column;
@@ -226,39 +239,39 @@ a {
   height: 100%;
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-right: 1px solid var(--linha);
-  background: var(--fundo);
+  border-right: 1px solid var(--line);
+  background: var(--background);
   opacity: 0;
-  transform: translateX(var(--puxa));
+  transform: translateX(var(--pull));
   transition: transform .25s cubic-bezier(.2, .8, .2, 1), opacity .25s;
 }
 
-.menu:popover-open :is(.menu-fora, .menu-painel) {
+.menu:popover-open :is(.menu-backdrop, .menu-panel) {
   opacity: 1;
   transform: none;
 }
 
 @starting-style {
-  .menu:popover-open :is(.menu-fora, .menu-painel) {
+  .menu:popover-open :is(.menu-backdrop, .menu-panel) {
     opacity: 0;
   }
 
-  .menu:popover-open .menu-painel {
-    transform: translateX(var(--puxa));
+  .menu:popover-open .menu-panel {
+    transform: translateX(var(--pull));
   }
 }
 
-.menu-topo {
+.menu-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 10px 10px 10px 20px;
-  border-bottom: 1px solid var(--linha);
+  border-bottom: 1px solid var(--line);
   color: #fff;
   font: 600 15px/1.6 Archivo, Inter, sans-serif;
 }
 
-.menu-topo b {
+.menu-header b {
   font-weight: inherit;
 }
 
@@ -268,7 +281,7 @@ a {
 }
 
 .menu li a,
-.menu-redes a {
+.menu-socials a {
   display: flex;
   align-items: center;
   gap: 14px;
@@ -285,18 +298,23 @@ a {
   outline-offset: -3px;
 }
 
-/* A setinha. O Início fica sem */
+/* The little arrow. Home goes without it */
 .menu li + li a::after {
   content: "";
   width: 8px;
   height: 8px;
   margin: 0 8px 0 auto;
-  border: solid var(--cinza);
+  border: solid var(--gray);
   border-width: 2px 2px 0 0;
   transform: rotate(45deg);
 }
 
-/* A página em que a pessoa está */
+/* The other language, only for the narrow phones where it does not fit in the header */
+.menu-lang {
+  display: none;
+}
+
+/* The page the person is on */
 .menu [aria-current] {
   color: #fff;
   font-weight: 600;
@@ -306,32 +324,32 @@ a {
   filter: brightness(1.6);
 }
 
-.menu-redes {
+.menu-socials {
   display: flex;
   gap: 24px;
   padding: 6px 20px;
-  border-top: 1px solid var(--linha);
+  border-top: 1px solid var(--line);
 }
 
-.menu-redes a {
+.menu-socials a {
   gap: 10px;
 }
 
-/* No celular a página não rola atrás do menu aberto */
+/* On phones the page does not scroll behind the open menu */
 @media (hover: none) {
   html:has(.menu:popover-open) {
     overflow: hidden;
   }
 }
 
-/* Navegador antigo, que não abre o menu: o botão nem aparece */
+/* Old browser that cannot open the menu: the button does not even show */
 @supports not selector(:popover-open) {
   .btn-menu {
     display: none;
   }
 }
 
-/* ===== Botão de download ===== */
+/* ===== Download button ===== */
 .btn-download {
   display: inline-flex;
   align-items: center;
@@ -339,7 +357,7 @@ a {
   min-height: 60px;
   padding: 0 30px;
   background: #fff;
-  color: var(--fundo);
+  color: var(--background);
   font: 500 17px/1 Inter, sans-serif;
   text-decoration: none;
   transition: transform .12s, background .12s;
@@ -349,15 +367,15 @@ a {
   transform: translateY(2px);
 }
 
-/* A seta dá dois pulinhos depois que a página abre */
+/* The arrow hops twice after the page opens */
 .btn-download img {
-  animation: descer .5s ease-in-out 1.3s 2;
+  animation: dip .5s ease-in-out 1.3s 2;
   transition: transform .2s;
 }
 
-/* Clicou em baixar: a seta cai três vezes (a classe vem do js/script.js) */
-.btn-download.baixando img {
-  animation: descer .5s ease-in-out 1.3s 2, baixar .7s ease-in-out 3;
+/* Clicked download: the arrow drops three times (the class comes from js/script.js) */
+.btn-download.downloading img {
+  animation: dip .5s ease-in-out 1.3s 2, drop .7s ease-in-out 3;
 }
 
 .btn-download img,
@@ -367,24 +385,24 @@ a {
   flex: none;
 }
 
-/* ===== Página inicial ===== */
-.inicio {
+/* ===== Home page ===== */
+.home {
   padding-top: clamp(24px, 5vw, 56px);
   color: #fff;
 }
 
-.inicio .conteudo {
+.home .content {
   row-gap: clamp(28px, 5vw, 72px);
   align-items: center;
 }
 
-/* Ao lado da janela, o título cresce junto com a coluna para caber em uma linha */
-.inicio h1 {
+/* Next to the window, the title grows with the column so that it fits on one line */
+.home h1 {
   font-size: min(6.2vw, 72px);
   line-height: 1.05;
 }
 
-.frase {
+.tagline {
   max-width: 24em;
   margin: 14px 0 32px;
   color: #d0d0d0;
@@ -392,48 +410,48 @@ a {
   text-wrap: balance;
 }
 
-.criadores {
+.creators {
   margin-top: 20px;
   color: #a8a8a8;
   font-size: 14px;
 }
 
-.criadores b {
-  color: var(--branco);
+.creators b {
+  color: var(--white);
   font-weight: 600;
 }
 
-.janela svg {
+.window svg {
   display: block;
   width: 100%;
   height: auto;
 }
 
-/* --quanto vai de 0 a 1. O js/script.js anima ele, e a barra e a alça acompanham */
-.janela {
-  --quanto: .24;
+/* --amount goes from 0 to 1. js/script.js animates it, and the bar and the handle follow */
+.window {
+  --amount: .24;
   position: relative;
   -webkit-user-select: none;
   user-select: none;
-  animation: abrir .5s cubic-bezier(.2, .8, .2, 1) .15s backwards;
+  animation: open .5s cubic-bezier(.2, .8, .2, 1) .15s backwards;
 }
 
-#janela-barra {
-  transform: scaleX(var(--quanto));
+#window-bar {
+  transform: scaleX(var(--amount));
   transform-box: fill-box;
   transform-origin: 0 50%;
 }
 
-#janela-alca {
-  transform: translateX(calc(var(--quanto) * 325px));
+#window-handle {
+  transform: translateX(calc(var(--amount) * 325px));
 }
 
-#janela-cursor {
-  animation: piscar 1s steps(1) infinite;
+#window-cursor {
+  animation: blink 1s steps(1) infinite;
 }
 
-/* Área de toque por cima da barra: maior que ela, para ser fácil de pegar no celular */
-.janela-toque {
+/* Touch area over the bar: bigger than the bar, so it is easy to grab on a phone */
+.window-touch {
   position: absolute;
   top: 62.4%;
   left: 6.04%;
@@ -445,18 +463,18 @@ a {
   -webkit-tap-highlight-color: transparent;
 }
 
-.janela-toque::before {
+.window-touch::before {
   content: "";
   position: absolute;
   inset: 0 -12px;
 }
 
-.janela-toque:active {
+.window-touch:active {
   cursor: grabbing;
 }
 
-/* O controle de verdade fica invisível: ele serve para o teclado e o leitor de tela */
-#janela-controle {
+/* The real control is invisible: it is there for the keyboard and for screen readers */
+#window-control {
   display: block;
   width: 100%;
   height: 100%;
@@ -467,24 +485,24 @@ a {
   pointer-events: none;
 }
 
-#janela-controle::-webkit-slider-thumb {
+#window-control::-webkit-slider-thumb {
   -webkit-appearance: none;
   width: 0;
   height: 0;
 }
 
-#janela-controle::-moz-range-thumb {
+#window-control::-moz-range-thumb {
   width: 0;
   height: 0;
   border: 0;
 }
 
-#janela-controle::-moz-range-track {
+#window-control::-moz-range-track {
   background: none;
 }
 
-/* Atalhos para as outras páginas: nome, frase, os ícones da lista e a seta na direita */
-.atalho {
+/* Shortcuts to the other pages: name, sentence, icons from the list and the arrow on the right */
+.shortcut {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 6px 24px;
@@ -493,252 +511,140 @@ a {
   text-decoration: none;
 }
 
-.atalho:first-child {
+.shortcut:first-child {
   padding-top: 0;
 }
 
-.atalho + .atalho {
-  border-top: 1px solid var(--linha);
+.shortcut + .shortcut {
+  border-top: 1px solid var(--line);
 }
 
-.atalho h3 {
+.shortcut h3 {
   margin: 0;
   font-size: clamp(20px, 19px + .4vw, 24px);
 }
 
-.atalho p {
-  color: var(--texto);
+.shortcut p {
+  color: var(--text);
   font-size: 15px;
   text-wrap: balance;
 }
 
-.icones {
+.icons {
   display: flex;
   flex-wrap: wrap;
   gap: 16px;
   margin-top: 8px;
 }
 
-.atalho::after {
+.shortcut::after {
   content: "→";
   grid-area: 1 / 2 / span 3;
   font-size: 26px;
   transition: transform .2s;
 }
 
-/* Em tela larga, os ícones ficam do lado do nome */
+/* On wide screens, the icons sit next to the name */
 @media (min-width: 1240px) {
-  .atalho {
+  .shortcut {
     grid-template-columns: minmax(0, 1fr) auto auto;
   }
 
-  .icones {
+  .icons {
     grid-area: 1 / 2 / span 2;
     margin-top: 0;
   }
 
-  .atalho::after {
+  .shortcut::after {
     grid-area: 1 / 3 / span 2;
   }
 }
 
-/* ===== Benchmark =====
-   Cada medida tem duas barras na mesma escala, de 0 até --max. --valor é o número da barra */
-.bench-topo h2 {
-  margin-bottom: 12px;
-}
-
-.bench-topo p {
-  color: var(--texto);
-  text-wrap: balance;
-}
-
-.legenda {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 22px;
-  margin: 16px 0 26px;
-  font-size: 15px;
-}
-
-.legenda li {
-  --cor: #6e6e6e;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  color: var(--texto);
-}
-
-.legenda li::before {
-  content: "";
-  width: 11px;
-  height: 11px;
-  background: var(--cor);
-}
-
-.legenda .nossa,
-.barra.nossa {
-  --cor: var(--branco);
-  color: var(--branco);
-}
-
-.medida {
-  display: grid;
-  grid-template-columns: 5.1em minmax(0, 1fr) 3em;
-  gap: 8px 12px;
-  align-items: center;
-  padding: 20px 0;
-  border-bottom: 1px solid var(--linha);
-}
-
-.medida:first-child {
-  padding-top: 0;
-}
-
-.medida h3 {
-  grid-row: span 2;
-  margin: 0;
-  font: 500 16px/1.3 Inter, "Segoe UI", sans-serif;
-  letter-spacing: 0;
-}
-
-.barra {
-  --cor: #6e6e6e;
-  display: grid;
-  grid-area: 2 / 2;
-  grid-template-columns: 3.5em minmax(0, 1fr);
-  gap: 10px;
-  align-items: center;
-  color: var(--cinza);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.2;
-  text-align: right;
-}
-
-.barra.nossa {
-  grid-row: 1;
-}
-
-.barra::after {
-  content: "";
-  height: 10px;
-  background:
-    linear-gradient(var(--cor) 0 0) 0 0 / calc(var(--valor) / var(--max) * 100%) 100% no-repeat,
-    #2a2a2a;
-  animation: encher .9s cubic-bezier(.2, .8, .2, 1) .15s backwards;
-}
-
-/* Fora da tela a barra não enche. O js/script.js libera quando ela aparece */
-.medida[data-fora] .barra::after {
-  animation: none;
-}
-
-.ganho {
-  grid-area: 1 / 3 / span 2;
-  color: var(--verde);
-  font-weight: 600;
-  text-align: right;
-}
-
-.medidas + .nota {
-  margin-top: 18px;
-}
-
-/* Só para o leitor de tela */
-.so-leitor {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-
-/* ===== Páginas de dentro (pasta paginas) ===== */
-.pagina {
+/* ===== Inner pages ===== */
+.page {
   padding-top: clamp(16px, 3vw, 32px);
 }
 
-.pagina h1 {
+.page h1 {
   margin-bottom: 28px;
 }
 
-.pagina h1:has(+ .frase) {
+.page h1:has(+ .tagline) {
   margin-bottom: 0;
 }
 
-.pagina .btn-github {
+.page .btn-github {
   margin-bottom: 28px;
 }
 
-.voltar {
+.back {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
   margin-bottom: 6px;
-  color: var(--cinza);
+  color: var(--gray);
   text-decoration: none;
 }
 
-.nota {
+.note {
   margin-top: 12px;
-  color: var(--cinza);
+  color: var(--gray);
   font-size: 14px;
   text-wrap: balance;
 }
 
-/* ===== Botões de escolher (programas e ajustes) ===== */
-.troca {
-  --opcoes: 2;
-  --escolha: 0;
+/* ===== Choice buttons (programs and tweaks) ===== */
+.choice {
+  --options: 2;
+  --chosen: 0;
   display: inline-grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   position: relative;
   max-width: 100%;
   margin-bottom: 24px;
-  background: var(--cinza-escuro);
+  background: var(--dark-gray);
 }
 
-.troca:has(label:nth-child(3)) {
-  --opcoes: 3;
+.choice:has(label:nth-child(3)) {
+  --options: 3;
 }
 
-.troca:has(label:nth-child(2) :checked) {
-  --escolha: 1;
+.choice:has(label:nth-child(2) :checked) {
+  --chosen: 1;
 }
 
-.troca:has(label:nth-child(3) :checked) {
-  --escolha: 2;
+.choice:has(label:nth-child(3) :checked) {
+  --chosen: 2;
 }
 
-/* O fundo branco, que desliza até a opção escolhida */
-.troca::before {
+/* The white background, which slides to the chosen option */
+.choice::before {
   content: "";
   position: absolute;
   inset: 0 auto 0 0;
-  width: calc(100% / var(--opcoes));
+  width: calc(100% / var(--options));
   background: #fff;
-  transform: translateX(calc(var(--escolha) * 100%));
+  transform: translateX(calc(var(--chosen) * 100%));
   transition: transform .3s cubic-bezier(.2, .8, .2, 1);
 }
 
-.troca label {
+.choice label {
   position: relative;
 }
 
-.troca input {
+.choice input {
   position: absolute;
   opacity: 0;
 }
 
-.troca span {
+.choice span {
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: 44px;
   padding: 0 18px;
-  color: var(--texto);
+  color: var(--text);
   font-size: 14px;
   font-weight: 500;
   line-height: 1.2;
@@ -747,47 +653,47 @@ a {
   transition: background .15s, color .25s;
 }
 
-.troca input:checked + span {
-  color: var(--fundo);
+.choice input:checked + span {
+  color: var(--background);
 }
 
-.troca input:focus-visible + span {
-  outline: 3px solid var(--amarelo);
+.choice input:focus-visible + span {
+  outline: 3px solid var(--yellow);
   outline-offset: 3px;
 }
 
-/* ===== Listas que abrem (programas, ajustes, não vem e suporte) ===== */
-.linhas {
+/* ===== Lists that open (programs, tweaks, not included and support) ===== */
+.rows {
   max-width: 760px;
-  border-bottom: 1px solid var(--linha);
+  border-bottom: 1px solid var(--line);
 }
 
-.linha {
+.row {
   display: grid;
   grid-template-rows: 1fr;
   transition: grid-template-rows .3s, opacity .3s, visibility .3s;
 }
 
-.linha details {
+.row details {
   min-height: 0;
   overflow: hidden;
 }
 
-.linha summary {
+.row summary {
   display: block;
-  border-top: 1px solid var(--linha);
-  color: var(--texto);
+  border-top: 1px solid var(--line);
+  color: var(--text);
   list-style: none;
   cursor: pointer;
   transition: color .12s;
 }
 
-.linha summary::-webkit-details-marker {
+.row summary::-webkit-details-marker {
   display: none;
 }
 
-/* Ícone, nome, valor e o sinal de mais, na mesma linha */
-.linha-topo {
+/* Icon, name, value and the plus sign, on the same line */
+.row-header {
   display: grid;
   grid-template-columns: 26px minmax(min-content, 1fr) auto 20px;
   gap: 16px;
@@ -798,76 +704,76 @@ a {
   line-height: 1.35;
 }
 
-/* O sinal de mais: dois risquinhos. Aberto, ele gira e vira um X */
-.linha-topo::after {
+/* The plus sign: two strokes. When the item is open, it turns into an X */
+.row-header::after {
   content: "";
   grid-column: 4;
   height: 20px;
   background:
     linear-gradient(currentColor 0 0) center / 14px 2px no-repeat,
     linear-gradient(currentColor 0 0) center / 2px 14px no-repeat;
-  color: var(--cinza);
+  color: var(--gray);
   transition: transform .2s, color .12s;
 }
 
-.linha details[open] summary {
+.row details[open] summary {
   color: #fff;
 }
 
-.linha details[open] .linha-topo::after {
+.row details[open] .row-header::after {
   transform: rotate(45deg);
 }
 
-.linha summary:focus-visible {
+.row summary:focus-visible {
   outline-offset: -3px;
 }
 
-.linha p {
+.row p {
   max-width: 38em;
   padding: 0 36px 20px 42px;
-  color: var(--texto);
+  color: var(--text);
 }
 
-/* Os botões de baixar de cada item do Suporte */
-.baixar {
+/* The download buttons of each Support item */
+.downloads {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
   padding: 0 0 22px 42px;
 }
 
-.linha p:has(+ .baixar) {
+.row p:has(+ .downloads) {
   padding-bottom: 14px;
 }
 
-.linha details[open] :is(p, .baixar) {
-  animation: explicar .4s ease-out;
+.row details[open] :is(p, .downloads) {
+  animation: explain .4s ease-out;
 }
 
-.valor {
-  color: var(--cinza);
+.value {
+  color: var(--gray);
   font-size: 14px;
   text-align: right;
 }
 
-.valor.aviso {
-  color: var(--amarelo);
+.value.warning {
+  color: var(--yellow);
 }
 
-.valor.vem {
-  color: var(--verde);
+.value.on {
+  color: var(--green);
 }
 
-/* Programas: o que não é da escolha fecha */
-.pagina:has(#ver-internet:checked) [data-vem="iso"],
-.pagina:has(#ver-iso:checked) [data-vem="internet"] {
+/* Programs: what was not chosen closes */
+.page:has(#show-internet:checked) [data-source="iso"],
+.page:has(#show-iso:checked) [data-source="internet"] {
   grid-template-rows: 0fr;
   visibility: hidden;
   opacity: 0;
 }
 
-/* Ajustes: os dois valores ficam no mesmo lugar, e só um aparece. Eles trocam de cima para baixo */
-.valor:has(.fivem) {
+/* Tweaks: both values sit in the same place, and only one shows. They swap from top to bottom */
+.value:has(.fivem) {
   display: grid;
 }
 
@@ -879,46 +785,46 @@ a {
 }
 
 .fivem {
-  color: var(--verde);
+  color: var(--green);
   font-weight: 600;
 }
 
 .normal,
-.pagina:has(#ver-normal:checked) .fivem {
+.page:has(#show-normal:checked) .fivem {
   visibility: hidden;
   opacity: 0;
-  transform: translateY(calc(var(--sobe) * .5));
+  transform: translateY(calc(var(--rise) * .5));
 }
 
-.pagina:has(#ver-normal:checked) .fivem {
-  transform: translateY(calc(var(--sobe) * -.5));
+.page:has(#show-normal:checked) .fivem {
+  transform: translateY(calc(var(--rise) * -.5));
 }
 
-.pagina:has(#ver-normal:checked) .normal {
+.page:has(#show-normal:checked) .normal {
   visibility: visible;
   opacity: 1;
   transform: none;
 }
 
-/* Abrir e fechar deslizando, nos navegadores que já sabem fazer isso */
+/* Open and close by sliding, in the browsers that already know how to do it */
 @supports (interpolate-size: allow-keywords) {
-  .linha details {
+  .row details {
     interpolate-size: allow-keywords;
   }
 
-  .linha details::details-content {
+  .row details::details-content {
     height: 0;
     overflow: clip;
     transition: height .25s, content-visibility .25s allow-discrete;
   }
 
-  .linha details[open]::details-content {
+  .row details[open]::details-content {
     height: auto;
   }
 }
 
-/* ===== Página de download ===== */
-.tamanho {
+/* ===== Download page ===== */
+.facts {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 24px;
@@ -927,37 +833,37 @@ a {
   font-size: 14px;
 }
 
-.tamanho span {
+.facts span {
   display: inline-flex;
   align-items: center;
   gap: 8px;
 }
 
-.avisos {
+.warnings {
   margin-top: clamp(44px, 6vw, 72px);
   padding-top: clamp(32px, 4vw, 44px);
-  border-top: 1px solid var(--linha);
+  border-top: 1px solid var(--line);
 }
 
-.avisos li {
+.warnings li {
   position: relative;
   padding: 7px 0 7px 40px;
-  color: var(--texto);
+  color: var(--text);
   text-wrap: pretty;
 }
 
-.avisos img {
+.warnings img {
   position: absolute;
   top: 8px;
   left: 0;
 }
 
-.avisos b {
-  color: var(--amarelo);
+.warnings b {
+  color: var(--yellow);
   font-weight: 600;
 }
 
-.passos-topo {
+.steps-header {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -965,134 +871,134 @@ a {
   gap: 4px 24px;
 }
 
-.passos-topo h2 {
+.steps-header h2 {
   margin-bottom: 0;
 }
 
-.passos-topo p {
+.steps-header p {
   font-size: 17px;
   font-weight: 600;
 }
 
-/* A mesma barra da janela da instalação */
-.progresso {
+/* The same bar as in the setup window */
+.progress {
   height: 14px;
   margin-top: 16px;
   background: conic-gradient(#767676 25%, #0000 0) 0 0 / 3px 3px;
 }
 
-#passos-barra {
+#steps-bar {
   height: 100%;
-  background: var(--verde);
+  background: var(--green);
   transform: scaleX(0);
   transform-origin: 0 50%;
   transition: transform .5s cubic-bezier(.2, .8, .2, 1);
 }
 
-/* Uma coluna para cada passo */
-.passos {
+/* One column for each step */
+.steps {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   gap: 12px clamp(18px, 2.4vw, 32px);
   margin-top: 24px;
-  counter-reset: passo;
+  counter-reset: step;
 }
 
-.passos li {
-  counter-increment: passo;
+.steps li {
+  counter-increment: step;
 }
 
-.passos li > * {
+.steps li > * {
   display: block;
   position: relative;
   height: 100%;
 }
 
-.passos label {
+.steps label {
   cursor: pointer;
 }
 
-.passos input {
+.steps input {
   position: absolute;
   opacity: 0;
 }
 
-/* Quadrado com o número do passo. Marcado, ele fica verde com o certinho */
-.caixa {
+/* Square with the number of the step. Checked, it turns green with the check mark */
+.box {
   display: grid;
   place-items: center;
   width: 34px;
   height: 34px;
   margin-bottom: 14px;
-  border: 2px solid var(--cinza);
-  color: var(--branco);
+  border: 2px solid var(--gray);
+  color: var(--white);
   font: 600 16px/1 Inter, sans-serif;
   transition: background-color .15s, border-color .15s;
 }
 
-.caixa::before,
-.caixa::after {
+.box::before,
+.box::after {
   grid-area: 1 / 1;
 }
 
-.caixa::before {
-  content: counter(passo);
+.box::before {
+  content: counter(step);
   transition: opacity .15s;
 }
 
-/* O certinho aparece da esquerda para a direita, como se fosse desenhado */
-.caixa::after {
+/* The check mark appears from left to right, as if it were being drawn */
+.box::after {
   content: "";
   width: 24px;
   height: 24px;
-  background: url(../img/feito.svg?v=8) center / contain no-repeat;
+  background: url(../img/done.svg?v=9) center / contain no-repeat;
   clip-path: inset(0 100% 0 0);
   transition: clip-path .25s .1s;
 }
 
-.passos input:checked + .caixa {
-  border-color: var(--verde);
-  background-color: var(--verde);
-  animation: pular .35s;
+.steps input:checked + .box {
+  border-color: var(--green);
+  background-color: var(--green);
+  animation: jump .35s;
 }
 
-.passos input:checked + .caixa::before {
+.steps input:checked + .box::before {
   opacity: 0;
 }
 
-.passos input:checked + .caixa::after {
+.steps input:checked + .box::after {
   clip-path: inset(0);
 }
 
-/* Os 5 marcados: os quadrados pulam em fila (a classe vem do js/script.js) */
-.pronto input:checked + .caixa {
-  animation: pular .35s, comemorar .5s calc(.35s + var(--n) * 80ms);
+/* All 5 checked: the squares hop one after another (the class comes from js/script.js) */
+.done input:checked + .box {
+  animation: jump .35s, celebrate .5s calc(.35s + var(--n) * 80ms);
 }
 
-.pronto #passos-conta {
-  color: var(--verde);
-  animation: entrar .5s cubic-bezier(.2, .8, .2, 1);
+.done #steps-count {
+  color: var(--green);
+  animation: enter .5s cubic-bezier(.2, .8, .2, 1);
 }
 
-.passos input:focus-visible + .caixa {
-  outline: 3px solid var(--amarelo);
+.steps input:focus-visible + .box {
+  outline: 3px solid var(--yellow);
   outline-offset: 3px;
 }
 
-/* O ícone do passo fica do lado do número */
-.passos img {
+/* The icon of the step sits next to the number */
+.steps img {
   position: absolute;
   top: 2px;
   left: 50px;
   transition: opacity .15s;
 }
 
-.passos input:checked ~ img {
+.steps input:checked ~ img {
   opacity: .35;
 }
 
-.passos b {
+.steps b {
   display: block;
   margin-bottom: 6px;
   font: 600 17px/1.25 Archivo, Inter, sans-serif;
@@ -1100,36 +1006,36 @@ a {
   transition: color .15s;
 }
 
-.passos small {
+.steps small {
   display: block;
-  color: var(--texto);
+  color: var(--text);
   font-size: 15px;
   text-wrap: balance;
   transition: color .15s;
 }
 
-.passos input:checked ~ b,
-.passos input:checked ~ small {
-  color: var(--cinza);
+.steps input:checked ~ b,
+.steps input:checked ~ small {
+  color: var(--gray);
 }
 
-/* ===== Rodapé ===== */
-.rodape {
+/* ===== Footer ===== */
+.footer {
   padding-block: 28px;
-  border-top: 1px solid var(--linha);
-  color: var(--cinza);
+  border-top: 1px solid var(--line);
+  color: var(--gray);
   font-size: 13px;
 }
 
-.rodape .conteudo {
+.footer .content {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 6px 24px;
 }
 
-/* ===== Mouse em cima =====
-   Só em aparelho com mouse. No celular, o efeito ficaria preso depois do toque */
+/* ===== Mouse over =====
+   Only on devices with a mouse. On phones, the effect would get stuck after the tap */
 @media (hover: hover) {
   .btn-github:hover,
   .btn-bat:hover {
@@ -1140,21 +1046,22 @@ a {
     background: #4752c4;
   }
 
-  .redes a:hover img {
-    animation: acenar .5s ease-in-out;
+  .socials a:hover img {
+    animation: wave .5s ease-in-out;
   }
 
+  .btn-lang:hover,
   .btn-menu:hover,
-  .menu-topo button:hover {
-    background: var(--botao);
+  .menu-header button:hover {
+    background: var(--button);
   }
 
   .menu li a:hover {
-    background: var(--cinza-escuro);
+    background: var(--dark-gray);
     color: #fff;
   }
 
-  .menu-redes a:hover {
+  .menu-socials a:hover {
     color: #fff;
   }
 
@@ -1163,76 +1070,75 @@ a {
   }
 
   .btn-download:hover img {
-    transform: translateY(calc(var(--anda) * .6));
+    transform: translateY(calc(var(--move) * .6));
   }
 
-  .atalho:hover p,
-  .voltar:hover,
-  .linha summary:hover,
-  .linha summary:hover .linha-topo::after {
+  .shortcut:hover p,
+  .back:hover,
+  .row summary:hover,
+  .row summary:hover .row-header::after {
     color: #fff;
   }
 
-  .atalho:hover::after {
-    transform: translateX(var(--anda));
+  .shortcut:hover::after {
+    transform: translateX(var(--move));
   }
 
-  .troca input:not(:checked) + span:hover,
-  .passos label:hover input:not(:checked) + .caixa {
+  .choice input:not(:checked) + span:hover,
+  .steps label:hover input:not(:checked) + .box {
     background-color: #2c2c2c;
   }
 }
 
-/* ===== Celular ===== */
+/* ===== Phones ===== */
 @media (max-width: 860px) {
-  .duas-colunas {
+  .two-columns {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .inicio h1 {
+  .home h1 {
     font-size: clamp(44px, 32px + 3.1vw, 58px);
   }
 
-  /* Com o título em cima, uma linha separa ele do primeiro atalho */
-  .atalho:first-child,
-  .medida:first-child {
+  /* With the title on top, a line separates it from the first shortcut */
+  .shortcut:first-child {
     padding-top: 22px;
-    border-top: 1px solid var(--linha);
+    border-top: 1px solid var(--line);
   }
 
-  .janela {
+  .window {
     max-width: 620px;
   }
 
-  .passos {
+  .steps {
     grid-auto-flow: row;
     gap: 22px;
   }
 
-  .passos li > * {
+  .steps li > * {
     display: grid;
     grid-template-columns: 34px minmax(0, 1fr) 30px;
     column-gap: 16px;
   }
 
-  .passos img {
+  .steps img {
     position: static;
     grid-area: 1 / 3 / span 2;
   }
 
-  .caixa {
+  .box {
     grid-row: span 2;
     margin: 2px 0 0;
   }
 }
 
-/* Celular em pé: no topo, o GitHub e o Discord ficam só com o ícone */
-@media (max-width: 520px) {
-  .topo .conteudo {
-    gap: 0 10px;
+/* Phone held upright: in the header, GitHub and Discord show only the icon */
+@media (max-width: 560px) {
+  .header .content {
+    gap: 0 8px;
   }
 
-  .redes {
+  .socials {
     gap: 6px;
   }
 
@@ -1241,12 +1147,12 @@ a {
     padding: 0 12px;
   }
 
-  /* Alinha os três riscos com a margem da página */
+  /* Lines up the three strokes with the margin of the page */
   .btn-menu {
     margin-right: -10px;
   }
 
-  .redes span {
+  .socials span {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -1255,180 +1161,180 @@ a {
   }
 }
 
+/* Narrow phone: the other language goes to the side menu */
+@media (max-width: 359px) {
+  .btn-lang {
+    display: none;
+  }
+
+  .menu-lang {
+    display: block;
+  }
+}
+
 @media (max-width: 420px) {
-  .troca {
+  .choice {
     display: grid;
   }
 
-  .troca span {
+  .choice span {
     padding: 0 6px;
   }
 }
 
-/* ===== Animações =====
-   Ao abrir a página, cada parte sobe e aparece, uma depois da outra. --vez é a ordem dela */
+/* ===== Animations =====
+   When the page opens, each part rises and appears, one after another. --order is its turn */
 h1,
-.frase,
+.tagline,
 .btn-download,
-.pagina .btn-github,
-.criadores,
-.tamanho,
-.avisos,
-.troca,
-.linha,
-.nota,
-.atalho,
-.medida,
-.passos-topo,
-.progresso,
-.passos li {
-  animation: entrar .6s cubic-bezier(.2, .8, .2, 1) calc(var(--vez, 0) * 55ms) backwards;
+.page .btn-github,
+.creators,
+.facts,
+.warnings,
+.choice,
+.row,
+.note,
+.shortcut,
+.steps-header,
+.progress,
+.steps li {
+  animation: enter .6s cubic-bezier(.2, .8, .2, 1) calc(var(--order, 0) * 55ms) backwards;
 }
 
-.frase,
-.troca,
-.pagina .btn-download {
-  --vez: 1;
+.tagline,
+.choice,
+.page .btn-download {
+  --order: 1;
 }
 
-.inicio .btn-download,
-.pagina .btn-github,
-.tamanho {
-  --vez: 2;
+.home .btn-download,
+.page .btn-github,
+.facts {
+  --order: 2;
 }
 
-.criadores,
-.avisos {
-  --vez: 3;
+.creators,
+.warnings {
+  --order: 3;
 }
 
-.linhas + .nota {
-  --vez: 9;
+.rows + .note {
+  --order: 9;
 }
 
-/* --n é a posição do item na lista, a partir do zero */
-:is(.linha, .atalho, .passos li) {
+/* --n is the position of the item in the list, starting at zero */
+:is(.row, .shortcut, .steps li) {
   --n: 0;
-  --vez: var(--n);
+  --order: var(--n);
 }
 
-.linha {
-  --vez: calc(var(--n) + 2);
+.row {
+  --order: calc(var(--n) + 2);
 }
 
-:is(.linha, .atalho, .passos li):nth-child(2) { --n: 1; }
-:is(.linha, .atalho, .passos li):nth-child(3) { --n: 2; }
-:is(.linha, .atalho, .passos li):nth-child(4) { --n: 3; }
-:is(.linha, .atalho, .passos li):nth-child(5) { --n: 4; }
-:is(.linha, .atalho, .passos li):nth-child(6) { --n: 5; }
-:is(.linha, .atalho, .passos li):nth-child(7) { --n: 6; }
-:is(.linha, .atalho, .passos li):nth-child(8) { --n: 7; }
-:is(.linha, .atalho, .passos li):nth-child(9) { --n: 8; }
-:is(.linha, .atalho, .passos li):nth-child(10) { --n: 9; }
-:is(.linha, .atalho, .passos li):nth-child(11) { --n: 10; }
-:is(.linha, .atalho, .passos li):nth-child(12) { --n: 11; }
+:is(.row, .shortcut, .steps li):nth-child(2) { --n: 1; }
+:is(.row, .shortcut, .steps li):nth-child(3) { --n: 2; }
+:is(.row, .shortcut, .steps li):nth-child(4) { --n: 3; }
+:is(.row, .shortcut, .steps li):nth-child(5) { --n: 4; }
+:is(.row, .shortcut, .steps li):nth-child(6) { --n: 5; }
+:is(.row, .shortcut, .steps li):nth-child(7) { --n: 6; }
+:is(.row, .shortcut, .steps li):nth-child(8) { --n: 7; }
+:is(.row, .shortcut, .steps li):nth-child(9) { --n: 8; }
+:is(.row, .shortcut, .steps li):nth-child(10) { --n: 9; }
+:is(.row, .shortcut, .steps li):nth-child(11) { --n: 10; }
+:is(.row, .shortcut, .steps li):nth-child(12) { --n: 11; }
 
-@keyframes entrar {
+@keyframes enter {
   from {
     opacity: 0;
-    transform: translateY(var(--sobe));
+    transform: translateY(var(--rise));
   }
 }
 
-@keyframes abrir {
+@keyframes open {
   from {
     opacity: 0;
-    transform: scale(var(--abre));
+    transform: scale(var(--open));
   }
 }
 
-@keyframes explicar {
+@keyframes explain {
   from {
     opacity: 0;
-    transform: translateY(calc(var(--sobe) * -.4));
+    transform: translateY(calc(var(--rise) * -.4));
   }
 }
 
-@keyframes encher {
-  from {
-    background-size: 0% 100%, auto;
-  }
-}
-
-@keyframes piscar {
+@keyframes blink {
   50% {
     opacity: 0;
   }
 }
 
-@keyframes acenar {
+@keyframes wave {
   25% {
-    transform: rotate(calc(var(--vira) * -1));
+    transform: rotate(calc(var(--turn) * -1));
   }
 
   75% {
-    transform: rotate(var(--vira));
+    transform: rotate(var(--turn));
   }
 }
 
-@keyframes descer {
+@keyframes dip {
   50% {
-    transform: translateY(var(--anda));
+    transform: translateY(var(--move));
   }
 }
 
-/* A seta sai por baixo e volta por cima */
-@keyframes baixar {
+/* The arrow leaves at the bottom and comes back at the top */
+@keyframes drop {
   45% {
     opacity: 0;
-    transform: translateY(calc(var(--anda) * 2.5));
+    transform: translateY(calc(var(--move) * 2.5));
   }
 
   46% {
     opacity: 0;
-    transform: translateY(calc(var(--anda) * -2.5));
+    transform: translateY(calc(var(--move) * -2.5));
   }
 }
 
-@keyframes pular {
+@keyframes jump {
   45% {
-    transform: scale(calc(1 + (1 - var(--abre)) * 2.2));
+    transform: scale(calc(1 + (1 - var(--open)) * 2.2));
   }
 }
 
-@keyframes comemorar {
+@keyframes celebrate {
   40% {
-    transform: translateY(calc(var(--anda) * -1.8));
+    transform: translateY(calc(var(--move) * -1.8));
   }
 }
 
-/* ===== Versão leve das animações =====
-   Para quem desliga as animações no aparelho: tudo aparece no lugar, sem deslizar, pular ou aumentar.
-   A Fivem OS deixa as animações do Windows desligadas, e o Chrome avisa isso aos sites. */
+/* ===== Light version of the animations =====
+   For people who turn animations off on their device: everything appears in place, without sliding, hopping or growing.
+   Fivem OS leaves the Windows animations off, and Chrome tells the sites about it. */
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --sobe: 0px;
-    --anda: 0px;
-    --abre: 1;
-    --vira: 0deg;
-    --puxa: 0%;
+    --rise: 0px;
+    --move: 0px;
+    --open: 1;
+    --turn: 0deg;
+    --pull: 0%;
   }
 
-  .barra::after {
-    animation: none;
-  }
-
-  .linha {
+  .row {
     transition: opacity .3s, visibility .3s;
   }
 
-  .troca::before,
-  .linha-topo::after {
+  .choice::before,
+  .row-header::after {
     transition: none;
   }
 
-  /* Separado de propósito: navegador que não conhece esse seletor ignora a regra inteira */
-  .linha details::details-content {
+  /* Separate on purpose: a browser that does not know this selector ignores the whole rule */
+  .row details::details-content {
     transition: none;
   }
 }

@@ -1,33 +1,33 @@
-// ===== Menu do lado =====
-// Abrir e fechar é com o próprio navegador (popovertarget, no HTML). Aqui ficam só os detalhes.
+// ===== Side menu =====
+// The browser itself opens and closes it (popovertarget, in the HTML). Only the details are here.
 const menu = document.getElementById('menu');
 
 if (menu.showPopover) {
-  const topo = document.querySelector('.topo');
-  const botao = document.querySelector('.btn-menu');
-  const aberto = () => menu.matches(':popover-open');
+  const header = document.querySelector('.header');
+  const button = document.querySelector('.btn-menu');
+  const isOpen = () => menu.matches(':popover-open');
 
-  // Encosta o menu embaixo do topo, também com a página um pouco rolada
-  const encostar = () => {
-    menu.style.setProperty('--menu-topo', `${Math.max(0, topo.getBoundingClientRect().bottom + 14)}px`);
+  // Keeps the menu right below the header, also when the page is a little scrolled
+  const place = () => {
+    menu.style.setProperty('--menu-top', `${Math.max(0, header.getBoundingClientRect().bottom + 14)}px`);
   };
 
   menu.addEventListener('beforetoggle', (e) => {
-    if (e.newState === 'open') encostar();
+    if (e.newState === 'open') place();
   });
   addEventListener('scroll', () => {
-    if (aberto()) encostar();
+    if (isOpen()) place();
   }, { passive: true });
 
-  // No teclado: passou do último item, o menu fecha
-  menu.addEventListener('focusout', ({ relatedTarget: foiPara }) => {
-    if (foiPara && foiPara !== botao && !menu.contains(foiPara)) menu.hidePopover();
+  // On the keyboard: past the last item, the menu closes
+  menu.addEventListener('focusout', ({ relatedTarget: movedTo }) => {
+    if (movedTo && movedTo !== button && !menu.contains(movedTo)) menu.hidePopover();
   });
 
-  // Foi para outra página: o menu fica fechado para quando a pessoa voltar
+  // Went to another page: the menu stays closed for when the person comes back
   addEventListener('pagehide', () => {
     menu.style.transition = 'none';
-    if (aberto()) menu.hidePopover();
+    if (isOpen()) menu.hidePopover();
   });
   addEventListener('pageshow', () => {
     menu.style.transition = '';

@@ -1,192 +1,218 @@
-// ===== Rolagem =====
-// Os atalhos, as barras do benchmark e os passos que estavam fora da tela entram de novo quando aparecem.
-const entrada = new IntersectionObserver((itens) => {
-  for (const { target: item, isIntersecting: naTela } of itens) {
-    if (!naTela) {
-      item.dataset.fora = '';
+// The texts below follow the language of the page: 'pt-BR' or 'en'
+const language = document.documentElement.lang;
+
+// ===== Scrolling =====
+// The shortcuts and the steps that were off screen come in again when they show up.
+const entrance = new IntersectionObserver((entries) => {
+  for (const { target: item, isIntersecting: onScreen } of entries) {
+    if (!onScreen) {
+      item.dataset.offscreen = '';
       continue;
     }
-    entrada.unobserve(item);
-    if ('fora' in item.dataset) {
+    entrance.unobserve(item);
+    if ('offscreen' in item.dataset) {
       item.style.animation = 'none';
-      item.getBoundingClientRect(); // faz o navegador perceber que a animação parou
+      item.getBoundingClientRect(); // makes the browser notice that the animation stopped
       item.style.animation = '';
-      delete item.dataset.fora; // é aqui que as barras do benchmark começam a encher
     }
   }
 }, { rootMargin: '0px 0px 60px' });
 
-for (const item of document.querySelectorAll('.atalho, .medida, .passos li')) entrada.observe(item);
+for (const item of document.querySelectorAll('.shortcut, .steps li')) entrance.observe(item);
 
-// ===== Página inicial: janela da instalação =====
-// Mostra o primeiro login da Fivem OS sozinha, e dá para arrastar a barra ou usar as setas do teclado.
-const janela = document.querySelector('.janela');
+// ===== Home page: setup window =====
+// Plays the first login of Fivem OS by itself. The bar can also be dragged or moved with the arrow keys.
+const setupWindow = document.querySelector('.window');
 
-if (janela) {
-  // [porcentagem, texto que aparece na instalação de verdade]
-  const etapas = [
-    [0, 'Esperando a area de trabalho ficar pronta...'],
-    [3, 'Desligando tarefas agendadas de telemetria...'],
-    [7, 'Modo escuro e notificacoes desligadas...'],
-    [10, 'Plano de energia promax...'],
-    [13, 'Ajustes de FPS...'],
-    [14, 'Baixando o Spotify Lite (github.com/TeamAntiLag)...'],
-    [24, 'Baixando o FiveM...'],
-    [27, 'Menos uso de RAM...'],
-    [40, 'Baixando o Google Chrome...'],
-    [44, 'Instalando o Google Chrome...'],
-    [50, 'Instalando a Steam...'],
-    [57, 'Instalando o Discord (fica minimizado, nao precisa mexer)...'],
-    [76, 'Instalando o Rockstar Games Launcher...'],
-    [84, 'Programas instalados.'],
-    [99, 'Finalizando...'],
-    [100, 'Pronto! O PC vai reiniciar.'],
-  ];
+if (setupWindow) {
+  // [percentage, text]. The Portuguese texts are the ones the real setup shows; the English ones are their translation
+  const stages = {
+    'pt-BR': [
+      [0, 'Esperando a area de trabalho ficar pronta...'],
+      [3, 'Desligando tarefas agendadas de telemetria...'],
+      [7, 'Modo escuro e notificacoes desligadas...'],
+      [10, 'Plano de energia promax...'],
+      [13, 'Ajustes de FPS...'],
+      [14, 'Baixando o Spotify Lite (github.com/TeamAntiLag)...'],
+      [24, 'Baixando o FiveM...'],
+      [27, 'Menos uso de RAM...'],
+      [40, 'Baixando o Google Chrome...'],
+      [44, 'Instalando o Google Chrome...'],
+      [50, 'Instalando a Steam...'],
+      [57, 'Instalando o Discord (fica minimizado, nao precisa mexer)...'],
+      [76, 'Instalando o Rockstar Games Launcher...'],
+      [84, 'Programas instalados.'],
+      [99, 'Finalizando...'],
+      [100, 'Pronto! O PC vai reiniciar.'],
+    ],
+    en: [
+      [0, 'Waiting for the desktop to be ready...'],
+      [3, 'Turning off scheduled telemetry tasks...'],
+      [7, 'Dark mode on, notifications off...'],
+      [10, 'Power plan: promax...'],
+      [13, 'FPS tweaks...'],
+      [14, 'Downloading Spotify Lite (github.com/TeamAntiLag)...'],
+      [24, 'Downloading FiveM...'],
+      [27, 'Using less RAM...'],
+      [40, 'Downloading Google Chrome...'],
+      [44, 'Installing Google Chrome...'],
+      [50, 'Installing Steam...'],
+      [57, 'Installing Discord (it stays minimized, just wait)...'],
+      [76, 'Installing Rockstar Games Launcher...'],
+      [84, 'Programs installed.'],
+      [99, 'Finishing...'],
+      [100, 'Done! The PC will restart.'],
+    ],
+  }[language];
 
-  const titulo = document.getElementById('janela-titulo');
-  const porcento = document.getElementById('janela-porcento');
-  const texto = document.getElementById('janela-texto');
-  const cursor = document.getElementById('janela-cursor');
-  const toque = document.getElementById('janela-toque');
-  const controle = document.getElementById('janela-controle');
+  const title = document.getElementById('window-title');
+  const percent = document.getElementById('window-percent');
+  const text = document.getElementById('window-text');
+  const cursor = document.getElementById('window-cursor');
+  const touch = document.getElementById('window-touch');
+  const control = document.getElementById('window-control');
 
-  let atual = 0; // etapa da janela, de 0 a 100
-  let desenhado = 0; // número que está na tela: no meio da animação ele ainda não chegou no "atual"
-  let frase = '';
-  let relogio = 0;
-  let quadro = 0;
+  let current = 0; // stage of the window, from 0 to 100
+  let drawn = 0; // number on the screen: in the middle of the animation it has not reached "current" yet
+  let sentence = '';
+  let timer = 0;
+  let frame = 0;
 
-  const etapaAnterior = () => etapas.findLast((e) => e[0] < atual) || etapas[0];
-  const etapaSeguinte = () => etapas.find((e) => e[0] > atual) || etapas.at(-1);
+  const previousStage = () => stages.findLast((s) => s[0] < current) || stages[0];
+  const nextStage = () => stages.find((s) => s[0] > current) || stages.at(-1);
 
-  function desenhar(numero, escrito) {
-    const inteiro = Math.round(numero) + '%';
-    const largura = escrito.length * 6.5;
-    desenhado = numero;
-    janela.style.setProperty('--quanto', numero / 100);
-    porcento.textContent = inteiro;
-    titulo.textContent = 'FiveM OS - ' + inteiro;
-    texto.textContent = escrito;
-    texto.setAttribute('textLength', largura);
-    cursor.setAttribute('x', 132.5 + largura);
+  function draw(number, written) {
+    const whole = Math.round(number) + '%';
+    const width = written.length * 6.5;
+    drawn = number;
+    setupWindow.style.setProperty('--amount', number / 100);
+    percent.textContent = whole;
+    title.textContent = 'FiveM OS - ' + whole;
+    text.textContent = written;
+    text.setAttribute('textLength', width);
+    cursor.setAttribute('x', 132.5 + width);
   }
 
-  // Vai até a etapa. Animado: a barra desliza, o número conta e o texto é digitado letra por letra
-  function ir(numero, animado) {
-    const de = desenhado;
-    const inicio = performance.now();
-    const nova = etapas.findLast((e) => e[0] <= numero)[1];
-    const digitar = nova !== frase;
+  // Goes to the stage. Animated: the bar slides, the number counts and the text is typed letter by letter
+  function goTo(number, animated) {
+    const from = drawn;
+    const start = performance.now();
+    const next = stages.findLast((s) => s[0] <= number)[1];
+    const type = next !== sentence;
 
-    atual = numero;
-    frase = nova;
-    controle.value = numero;
-    controle.setAttribute('aria-valuetext', numero + '%: ' + frase);
-    cancelAnimationFrame(quadro);
+    current = number;
+    sentence = next;
+    control.value = number;
+    control.setAttribute('aria-valuetext', number + '%: ' + sentence);
+    cancelAnimationFrame(frame);
 
-    function passo(agora) {
-      const tempo = Math.max(0, agora - inicio);
-      const parte = animado ? Math.min(1, tempo / 700) : 1;
-      const letras = animado && digitar ? Math.floor(tempo / 12) : frase.length;
-      desenhar(de + (numero - de) * (1 - (1 - parte) ** 3), frase.slice(0, letras));
-      if (parte < 1 || letras < frase.length) quadro = requestAnimationFrame(passo);
+    function step(now) {
+      const time = Math.max(0, now - start);
+      const part = animated ? Math.min(1, time / 700) : 1;
+      const letters = animated && type ? Math.floor(time / 12) : sentence.length;
+      draw(from + (number - from) * (1 - (1 - part) ** 3), sentence.slice(0, letters));
+      if (part < 1 || letters < sentence.length) frame = requestAnimationFrame(step);
     }
-    passo(inicio);
+    step(start);
   }
 
-  function avancar() {
-    if (atual === 100) {
-      desenhado = 0; // chegou no fim: a barra volta direto para o começo
-      ir(0, true);
+  function advance() {
+    if (current === 100) {
+      drawn = 0; // reached the end: the bar goes straight back to the start
+      goTo(0, true);
     } else {
-      ir(etapaSeguinte()[0], true);
+      goTo(nextStage()[0], true);
     }
-    esperar(atual === 100 ? 3500 : 1800);
+    wait(current === 100 ? 3500 : 1800);
   }
 
-  function esperar(tempo, depois = avancar) {
-    clearTimeout(relogio);
-    relogio = setTimeout(depois, tempo);
+  function wait(time, then = advance) {
+    clearTimeout(timer);
+    timer = setTimeout(then, time);
   }
 
-  // Arrastar com o mouse ou o dedo
-  function arrastar(evento, animado) {
-    const barra = toque.getBoundingClientRect();
-    const parte = (evento.clientX - barra.left) / barra.width;
-    ir(Math.round(Math.min(1, Math.max(0, parte)) * 100), animado);
+  // Drag with the mouse or with a finger
+  function drag(event, animated) {
+    const bar = touch.getBoundingClientRect();
+    const part = (event.clientX - bar.left) / bar.width;
+    goTo(Math.round(Math.min(1, Math.max(0, part)) * 100), animated);
   }
 
-  toque.addEventListener('pointerdown', (evento) => {
-    if (evento.button !== 0) return;
-    toque.setPointerCapture(evento.pointerId);
-    clearTimeout(relogio);
-    arrastar(evento, true);
+  touch.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0) return;
+    touch.setPointerCapture(event.pointerId);
+    clearTimeout(timer);
+    drag(event, true);
   });
-  toque.addEventListener('pointermove', (evento) => {
-    if (toque.hasPointerCapture(evento.pointerId)) arrastar(evento, false);
+  touch.addEventListener('pointermove', (event) => {
+    if (touch.hasPointerCapture(event.pointerId)) drag(event, false);
   });
-  toque.addEventListener('lostpointercapture', () => esperar(3000));
+  touch.addEventListener('lostpointercapture', () => wait(3000));
 
-  // Setas do teclado: uma etapa por vez
-  controle.addEventListener('keydown', (evento) => {
-    const destino = {
-      ArrowRight: etapaSeguinte,
-      ArrowUp: etapaSeguinte,
-      ArrowLeft: etapaAnterior,
-      ArrowDown: etapaAnterior,
-    }[evento.key];
-    if (!destino) return;
-    evento.preventDefault();
-    ir(destino()[0], true);
-    esperar(3000);
+  // Arrow keys: one stage at a time
+  control.addEventListener('keydown', (event) => {
+    const target = {
+      ArrowRight: nextStage,
+      ArrowUp: nextStage,
+      ArrowLeft: previousStage,
+      ArrowDown: previousStage,
+    }[event.key];
+    if (!target) return;
+    event.preventDefault();
+    goTo(target()[0], true);
+    wait(3000);
   });
-  controle.addEventListener('input', () => {
-    ir(Number(controle.value), true);
-    esperar(3000);
+  control.addEventListener('input', () => {
+    goTo(Number(control.value), true);
+    wait(3000);
   });
 
-  // A janela abre vazia e vai até os 24%, "Baixando o FiveM..."
-  desenhar(0, '');
-  esperar(600, () => {
-    ir(24, true);
-    esperar(2200);
+  // The window opens empty and goes up to 24%, "Downloading FiveM..."
+  draw(0, '');
+  wait(600, () => {
+    goTo(24, true);
+    wait(2200);
   });
 }
 
-// ===== Página de download: marcar os passos =====
-// O que foi marcado fica guardado neste navegador (localStorage).
-const passos = document.getElementById('passos');
+// ===== Download page: checking the steps =====
+// What was checked is kept in this browser (localStorage), for both languages.
+const steps = document.getElementById('steps');
 
-if (passos) {
-  const caixas = [...passos.querySelectorAll('input')];
-  const conta = document.getElementById('passos-conta');
-  const barra = document.getElementById('passos-barra');
-  const baixar = document.getElementById('link-iso');
+if (steps) {
+  const boxes = [...steps.querySelectorAll('input')];
+  const count = document.getElementById('steps-count');
+  const bar = document.getElementById('steps-bar');
+  const download = document.getElementById('iso-link');
+  const words = {
+    'pt-BR': { of: ' de ', done: 'Pronto, bom jogo!' },
+    en: { of: ' of ', done: 'Done, have fun!' },
+  }[language];
 
   try {
-    const guardados = JSON.parse(localStorage.getItem('fivemos-passos')) || [];
-    for (const caixa of caixas) caixa.checked = guardados.includes(caixa.id);
+    const saved = JSON.parse(localStorage.getItem('fivemos-steps')) || [];
+    for (const box of boxes) box.checked = saved.includes(box.id);
   } catch {
-    // navegador sem localStorage: os passos funcionam, só não ficam guardados
+    // browser without localStorage: the steps work, they are just not kept
   }
 
-  function contar() {
-    const feitos = caixas.filter((caixa) => caixa.checked);
-    const todos = feitos.length === caixas.length;
-    conta.textContent = todos ? 'Pronto, bom jogo!' : feitos.length + ' de ' + caixas.length;
-    barra.style.transform = 'scaleX(' + feitos.length / caixas.length + ')';
-    passos.parentElement.classList.toggle('pronto', todos);
+  function update() {
+    const checked = boxes.filter((box) => box.checked);
+    const all = checked.length === boxes.length;
+    count.textContent = all ? words.done : checked.length + words.of + boxes.length;
+    bar.style.transform = 'scaleX(' + checked.length / boxes.length + ')';
+    steps.parentElement.classList.toggle('done', all);
     try {
-      localStorage.setItem('fivemos-passos', JSON.stringify(feitos.map((caixa) => caixa.id)));
+      localStorage.setItem('fivemos-steps', JSON.stringify(checked.map((box) => box.id)));
     } catch {}
   }
 
-  passos.addEventListener('change', contar);
-  contar();
+  steps.addEventListener('change', update);
+  update();
 
-  // Clicou em baixar: a seta do botão cai três vezes
-  baixar.addEventListener('click', () => baixar.classList.add('baixando'));
-  baixar.addEventListener('animationend', (evento) => {
-    if (evento.animationName === 'baixar') baixar.classList.remove('baixando');
+  // Clicked download: the arrow of the button drops three times
+  download.addEventListener('click', () => download.classList.add('downloading'));
+  download.addEventListener('animationend', (event) => {
+    if (event.animationName === 'drop') download.classList.remove('downloading');
   });
 }

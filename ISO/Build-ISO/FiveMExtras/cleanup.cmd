@@ -6,8 +6,6 @@
 :: It also turns Windows Update, Google Updater and Google Platform Experience Helper off again.
 :: "cleanup.cmd google" (called by chrome.ps1 after it installs Chrome): only the Google part, without deleting
 :: anything.
-:: "cleanup.cmd temp" ("Deletar arquivos temporarios" of the right-click menu): only the deleting part. What is in use by
-:: an open program stays.
 if /i "%~1"=="google" goto google
 :: Temporary files of Windows
 del /f /s /q "%SYSTEMROOT%\Temp\*" >nul 2>&1
@@ -26,7 +24,6 @@ del /f /s /q "%PROGRAMDATA%\Microsoft\Windows\WER\ReportQueue\*" >nul 2>&1
 del /f /s /q "%SYSTEMROOT%\Minidump\*" >nul 2>&1
 del /f /q "%SYSTEMROOT%\MEMORY.DMP" >nul 2>&1
 del /f /s /q "%SYSTEMROOT%\LiveKernelReports\*.dmp" >nul 2>&1
-if /i "%~1"=="temp" exit /b 0
 :: ------------------------------------------------------------------ Windows Update off (by request)
 :: It is already turned off on the first login, but on a real PC it was found back on "Manual" some days later: turned
 :: off again on every boot.

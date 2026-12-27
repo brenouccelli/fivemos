@@ -321,7 +321,7 @@ show up there: "pronto" = done, "AVISO" = warning.
    and the installed Windows does not use those folders. It is only about 13 MB: the two folders of
    boot fonts have the same files and the ISO already stored each one only once. Build-ISO shows how
    much went out. It was the last safe cut at that time (see "WHAT WAS LEFT OUT").
-50) GTA 5 at high priority (by request; FiveM already opens at high): GTA5.exe (Legacy) and
+50) GTA 5 at high priority (by request; FiveM came later, item 92): GTA5.exe (Legacy) and
    GTA5_Enhanced.exe always open with High priority, the same as choosing it in Task Manager, except
    that it happens every time. It works for GTA 5 in any folder (Steam, Rockstar or Epic). It helps
    when Discord, Chrome or Spotify are open at the same time. If the audio of Discord stutters while
@@ -664,8 +664,11 @@ show up there: "pronto" = done, "AVISO" = warning.
    v1.1: the game takes the exclusive fullscreen, and Alt+Tab to Windows takes a moment again (the
    screen goes black for an instant). The 1.71 GB ISO came without those lines: Build-ISO puts them
    back, the same as the originals (tested on a copy of the file of that ISO: the part ended up the
-   same as the original, and the rest of the file did not change). Their "High performance" GPU
-   preference stays the same. Build-ISO shows "ajustes-fps.ps1: FiveM and GTA V with FSO off again".
+   same as the original, and the rest of the file did not change). Build-ISO shows
+   "ajustes-fps.ps1: FiveM and GTA V with FSO off again".
+   Found later in the public source of FiveM: every time it opens, FiveM erases this mark from the
+   files in its own folder. So count on it only in GTA V; in FiveM, the option that does this is in
+   its own settings: "Full Screen (Exclusive)" ("Full Screen" there is a window without borders).
 80) K-Lite Codec Pack back (by request), the same way as in Renan's Windows: the same installer as
    in that package (K-Lite 18.5.5 Standard, about 38 MB more in the ISO), installed without a window
    on the first login and without a desktop icon. Video and music (mp4, mkv, avi, mov, mp3, wav and
@@ -702,26 +705,23 @@ show up there: "pronto" = done, "AVISO" = warning.
 85) Windows Update off again on every boot (by request): on a real PC, its service was found back on
    "Manual" some days after the installation. cleanup.cmd (task "FiveM OS Limpeza") now turns it off
    every time the PC starts.
-86) "Fivem OS" in the right-click menu of the desktop (by request), with three items:
+86) "Fivem OS" in the right-click menu of the desktop (by request), with two items:
    - "Limpar a RAM" (clear the RAM): empties the part of the RAM where Windows keeps files that were
      already read ("Cached" in Task Manager). Nothing is taken from the open programs. It gives no
      FPS: Windows already hands that memory over when a game asks for it. It runs through the task
      "FiveM OS RAM", without an administrator prompt, and no window opens; the result of the last
      time is in C:\Windows\FiveMApps\ram-log.txt;
-   - "Deletar arquivos temporarios" (delete temporary files): deletes, at once, the same things that
-     item 13 deletes by itself every time the PC turns on. What an open program is using stays. It
-     runs through the task "FiveM OS Temp", without an administrator prompt, and no window opens. It
-     took the place of "Reiniciar o Explorer" (restart Explorer), also by request;
-   - "Esvaziar a Lixeira" (empty the Recycle Bin): the command of Windows itself, which asks before
-     it deletes.
+   - "Reiniciar o Explorer" (restart Explorer), for when the taskbar freezes: it closes the taskbar
+     and the open folders and opens the taskbar again. The other programs stay open.
    Nothing stays open in the background because of the menu.
 87) Window for those who play competitively (by request). In many FiveM servers, the staff checks
    the PC of a player by screen share (the "telagem"), and one of the things they look at is whether
    some services of Windows are running. Fivem OS comes with them off. On the first login after the
    installation has ended and the PC has restarted, a window asks what to do:
-   - 1 (recommended): turns on PcaSvc, DPS, DiagTrack, SysMain, DusmSvc, EventLog, WdiServiceHost,
-     WdiSystemHost, bam and Prefetch, the same as in a normal Windows, and restarts the PC once;
-   - 2: leaves everything off, the way the ISO comes.
+   - 1 (recommended): turns on PcaSvc, DPS, DiagTrack, DusmSvc, EventLog, WdiServiceHost,
+     WdiSystemHost and bam, the same as in a normal Windows, makes sure that SysMain and Prefetch
+     are on (item 89) and restarts the PC once;
+   - 2: leaves them off, the way the ISO comes (SysMain and Prefetch stay on: item 89).
    Closed without a choice, nothing changes and it asks again on the next login. After the choice it
    does not come back; to switch later there is Support\Competitive mode, and the window has a link
    to the Support page of the site. Log: C:\Windows\FiveMApps\choice-log.txt
@@ -738,6 +738,47 @@ show up there: "pronto" = done, "AVISO" = warning.
    Events Utility" on every boot, because older versions of the driver keep writing logs to the SSD
    through it (AMD, PA-365). Only on desktop PCs with an NVIDIA card: with an AMD card the service
    is needed (FreeSync), and there the fix is to update the driver to 26.12.1 or newer.
+89) SysMain and Prefetch on, whatever is chosen in the window of item 87 (by request). In the VM of
+   2 GB, the same Windows uses about 565 MB with option 1 and about 730 MB without it, and SysMain
+   is the likely reason (still to be confirmed with option 2 in the VM). Memory compression and page
+   combining stay off (item 12): Windows keeps that choice, and SysMain follows it. It gives no FPS.
+   In the log (FiveMExtras-log.txt): "Servico SysMain: ligado" (on) or an AVISO.
+90) 0.5 ms timer (by request; the famous "timer resolution"). A program that is waiting only wakes
+   up on a tick of Windows: every 15.6 ms by default, and FiveM already asks for 1 ms by itself.
+   FivemOS-Timer.exe asks for 0.5 ms and then sleeps; on this Windows, every program that asks for
+   faster ticks gets the fastest one asked for. In FiveM it goes from 1 ms to 0.5 ms, not from 15.
+   - Good: some waits of the game end up to half a millisecond or so closer to the right time.
+   - Bad: one more process open all the time, the processor wakes up more often (a little more power
+     and, on notebooks, less battery), and the gain is too small to feel in most PCs (not measured
+     here). In a "telagem", somebody may ask what it is: "Fivem OS - timer 0,5 ms".
+   It asks for 0.507 and not 0.500: in public measurements, a wait of 1 ms takes 2 ms with the 1 ms
+   timer, 1.5 ms with 0.500 and 1.01 ms with 0.507. It is a program of ours, without anything from
+   other people; the source is FiveMExtras\timer.c. The task "FiveM OS Timer" opens it with Windows.
+   To turn it off: disable that task in Task Scheduler and restart the PC.
+   In the log: "Timer 0,5 ms: tarefa "FiveM OS Timer" criada" (task created) or an AVISO.
+91) FiveM and GTA V in the "High performance" list by themselves (by request; Settings > System >
+   Display > Graphics settings). The ISO already did it on every login, but only with files that
+   already existed, in the default folders. Now:
+   - FiveM.exe and the two versions of the game in use (3258, which opens with FiveM, and 3889, the
+     default of the servers) go in before FiveM is opened for the first time;
+   - FiveM is also found in another folder, and GTA V in any folder known to FiveM, Rockstar, Steam
+     (all its libraries) or Epic. GTA V Enhanced goes in too;
+   - a version of FiveM or a game installed later goes in on the next login;
+   - what was chosen by hand there is never changed.
+   The list only chooses the video card: with a single card, it changes neither FPS nor input lag.
+   It matters on notebooks and on PCs that also use the video built into the processor.
+   Log: C:\Windows\WindowsUltraLite\ajustes-fps-log.txt
+92) FiveM and other games at high priority (by request; from a friend's "complete optimization"
+   .bat). The same setting of item 50, so no program stays open for it: the program that runs the
+   game of FiveM (versions 3258 to 3889; the login script adds the newer ones), the one that draws
+   its HUD (FiveM_ChromeBrowser), and Red Dead 2, Valorant, CS2, CS:GO, Roblox, Fortnite, Apex,
+   Elden Ring, Rainbow Six, Overwatch, LoL, Destiny 2, Call of Duty, Rocket League, PUBG, Cyberpunk,
+   The Witcher 3, Horizon, Hogwarts Legacy, Starfield, Baldur's Gate 3, Warframe, Dota 2, Palworld,
+   Rust, Tarkov, Forza Horizon 4 and 5, FIFA 23, FC 24 to 26, NBA 2K24 to 26, Diablo IV, Path of
+   Exile, Last Epoch, Lost Ark, WoW, FFXIV, Terraria, Stardew Valley, Genshin, Star Rail and Zenless
+   Zone Zero. It helps when the processor is at its limit with other programs open (weaker PCs);
+   otherwise it changes almost nothing. If Discord stutters while the game is heavy, look at this
+   one. In the log: "FiveM: prioridade alta" and "Outros jogos: prioridade alta", or an AVISO.
 
 
 WHAT WENT IN (Renan Filg v10.5.6 + GGOS 0.9.4 + Memory.7z)
@@ -765,7 +806,7 @@ GGOS 0.9.4
 Memory.7z (by choice, without what was already the Windows default, item 55; CFG off came back after
 the test, item 44)
   - DisablePagingExecutive, DisablePageCombining, MoveImages off, CFG off, SEHOP off,
-    Spectre/Meltdown off, Prefetch and Superfetch off
+    Spectre/Meltdown off (Prefetch and Superfetch are on again: item 89)
   - NO page file on PCs with 32 GB of RAM or more (item 82)
 
 
@@ -885,17 +926,21 @@ WHAT WAS LEFT OUT (and why)
 - From another optimized Windows 10 ISO, analysed in December 2026 (what is good in it was already
   here): a command prompt in the place of the accessibility program of the login screen (it opens
   the PC without a password), UAC off for good, the services of Windows at the lowest priority, the
-  TRIM of the SSD off, no recovery of the video driver after it hangs, and the 0.5 ms timer (FiveM
-  already asks Windows for a 1 ms timer by itself; 0.5 ms only makes some of its waits up to half
-  a millisecond shorter, and it needs a program open all the time).
-- From a ready-made "complete optimization" .bat, analysed in the same month (what helps in it was
-  already here: Game Mode, Game DVR off, priority of the games, visual effects, temporary files):
+  TRIM of the SSD off, and no recovery of the video driver after it hangs. The 0.5 ms timer was left
+  out at first and went in later, with a program of our own (item 90).
+- From a friend's "complete optimization" .bat, analysed in the same month. Already here: Game Mode,
+  Game DVR off, the "Games" profile, visual effects, temporary files. What was missing went in: the
+  high priority of FiveM and of the other games (item 92). Left out, because it conflicts:
   - SystemResponsiveness 0: Microsoft documents that values below 10 count as 20. Here it is 10;
   - a hidden script that sets the priority of the game every 3 seconds: it uses the processor all
     the time and looks suspicious in a "telagem". Here a setting of Windows does it when the game
     opens;
-  - taking the RAM away from every program every 5 minutes: the game has to load it back, and it
-    stutters;
+  - taking the RAM away from every program every 5 minutes: the game has to load it back, and it can
+    stutter;
+  - Chrome, Edge, Firefox and Spotify at low priority: music and video can stutter;
+  - SysMain and DiagTrack off: it goes against items 87 and 89;
+  - its power plan ("Ultimate Performance"): promax stays (item 20);
+  - HAGS on: it helps on some PCs and makes others worse (see above);
   - repairing Windows with SFC and DISM: this slim image has no copies of the files to repair from;
   - emptying the Recycle Bin and Prefetch without asking.
 

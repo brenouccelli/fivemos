@@ -4,6 +4,7 @@
 #   1 (recommended)  turns them back on, the same as in a normal Windows, and restarts the PC once, so that they start
 #                    together with Windows
 #   2                leaves them off, the way the ISO comes: nothing changes
+# SysMain and Prefetch already come on, whatever is chosen (extras.cmd); option 1 only makes sure of them.
 # Closed without a choice, nothing changes and it asks again on the next login. After the choice, it does not come back:
 # to switch later, there is Support\Competitive mode (the two .bat files do the same as this window).
 # The task "FiveM OS Escolha" (tasks.ps1) opens it, through quiet.vbs. Log: C:\Windows\FiveMApps\choice-log.txt

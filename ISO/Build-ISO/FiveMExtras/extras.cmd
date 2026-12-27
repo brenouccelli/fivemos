@@ -98,11 +98,26 @@ reg delete "HKCR\Directory\shell\mplayerc64.enqueue" /f >nul 2>&1
 reg delete "HKCR\Directory\shell\mplayerc64.play" /f >nul 2>&1
 reg add "HKLM\Software\Microsoft\Windows\CurrentVersion\Shell Extensions\Blocked" /v "{e2bf9676-5f8f-435c-97eb-11607a5bedf7}" /t REG_SZ /d "" /f >nul 2>&1
 reg add "HKLM\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Shell Extensions\Blocked" /v "{e2bf9676-5f8f-435c-97eb-11607a5bedf7}" /t REG_SZ /d "" /f >nul 2>&1
-:: GTA 5 at high priority (by request): Windows opens GTA5.exe (Legacy) and GTA5_Enhanced.exe already at High priority,
-:: the same as choosing it in Task Manager, except that it happens every time and from any folder (Steam, Rockstar,
-:: Epic).
-for %%g in (GTA5.exe GTA5_Enhanced.exe) do reg add "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\%%g\PerfOptions" /v CpuPriorityClass /t REG_DWORD /d 3 /f >nul 2>&1
-reg query "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\GTA5.exe\PerfOptions" /v CpuPriorityClass >nul 2>&1 && (echo GTA 5: prioridade alta>> "%LOG%") || (echo AVISO: a prioridade alta do GTA 5 nao foi gravada>> "%LOG%")
+:: Games at high priority (by request): Windows itself opens them at High, the same as choosing it in Task Manager,
+:: except that it happens every time and from any folder. No program stays open for this.
+:: - GTA 5: GTA5.exe (Legacy) and GTA5_Enhanced.exe;
+:: - FiveM: the program that runs the game has the number of the GTA version in its name (FiveM_b3258_GTAProcess.exe);
+::   ajustes-fps.ps1 does the same for a version that comes out later. FiveM_ChromeBrowser (no .exe) draws the HUD, the
+::   phone and the loading screen: without it, the HUD could fall behind the game with the processor at 100%;
+:: - the other games of a friend's "complete optimization" .bat, which did this with a hidden script always open.
+set "IFEO=HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options"
+for %%g in (GTA5.exe GTA5_Enhanced.exe FiveM_ChromeBrowser) do reg add "%IFEO%\%%g\PerfOptions" /v CpuPriorityClass /t REG_DWORD /d 3 /f >nul 2>&1
+for %%v in (3258 3323 3407 3570 3751 3788 3889) do reg add "%IFEO%\FiveM_b%%v_GTAProcess.exe\PerfOptions" /v CpuPriorityClass /t REG_DWORD /d 3 /f >nul 2>&1
+for %%g in (RDR2.exe VALORANT-Win64-Shipping.exe cs2.exe csgo.exe RobloxPlayerBeta.exe FortniteClient-Win64-Shipping.exe) do reg add "%IFEO%\%%g\PerfOptions" /v CpuPriorityClass /t REG_DWORD /d 3 /f >nul 2>&1
+for %%g in (r5apex.exe r5apex_dx12.exe eldenring.exe RainbowSix.exe Overwatch.exe "League of Legends.exe" destiny2.exe) do reg add "%IFEO%\%%~g\PerfOptions" /v CpuPriorityClass /t REG_DWORD /d 3 /f >nul 2>&1
+for %%g in (ModernWarfare.exe cod.exe RocketLeague.exe TslGame.exe Cyberpunk2077.exe witcher3.exe HorizonZeroDawn.exe) do reg add "%IFEO%\%%g\PerfOptions" /v CpuPriorityClass /t REG_DWORD /d 3 /f >nul 2>&1
+for %%g in (HogwartsLegacy.exe Starfield.exe bg3.exe bg3_dx11.exe Warframe.x64.exe dota2.exe Palworld-Win64-Shipping.exe) do reg add "%IFEO%\%%g\PerfOptions" /v CpuPriorityClass /t REG_DWORD /d 3 /f >nul 2>&1
+for %%g in (RustClient.exe EscapeFromTarkov.exe ForzaHorizon4.exe ForzaHorizon5.exe FIFA23.exe FC24.exe FC25.exe FC26.exe) do reg add "%IFEO%\%%g\PerfOptions" /v CpuPriorityClass /t REG_DWORD /d 3 /f >nul 2>&1
+for %%g in (NBA2K24.exe NBA2K25.exe NBA2K26.exe "Diablo IV.exe" PathOfExile.exe PathOfExileSteam.exe "Last Epoch.exe") do reg add "%IFEO%\%%~g\PerfOptions" /v CpuPriorityClass /t REG_DWORD /d 3 /f >nul 2>&1
+for %%g in (LOSTARK.exe Wow.exe ffxiv_dx11.exe Terraria.exe "Stardew Valley.exe" GenshinImpact.exe StarRail.exe ZenlessZoneZero.exe) do reg add "%IFEO%\%%~g\PerfOptions" /v CpuPriorityClass /t REG_DWORD /d 3 /f >nul 2>&1
+reg query "%IFEO%\GTA5.exe\PerfOptions" /v CpuPriorityClass >nul 2>&1 && (echo GTA 5: prioridade alta>> "%LOG%") || (echo AVISO: a prioridade alta do GTA 5 nao foi gravada>> "%LOG%")
+reg query "%IFEO%\FiveM_b3889_GTAProcess.exe\PerfOptions" /v CpuPriorityClass >nul 2>&1 && (echo FiveM: prioridade alta>> "%LOG%") || (echo AVISO: a prioridade alta do FiveM nao foi gravada>> "%LOG%")
+reg query "%IFEO%\ZenlessZoneZero.exe\PerfOptions" /v CpuPriorityClass >nul 2>&1 && (echo Outros jogos: prioridade alta>> "%LOG%") || (echo AVISO: a prioridade alta dos outros jogos nao foi gravada>> "%LOG%")
 :: FTH (Fault Tolerant Heap) off (by request; GGOS and LEET do the same). When a program closes with an error several
 :: times, Windows starts running it with a slower memory protection, and this stays on from then on. With it off, a
 :: FiveM or GTA that crashed a few times does not get heavier afterwards. It is the way Microsoft documents it
@@ -160,6 +175,11 @@ sc config StorSvc start= demand >nul 2>&1 && (echo Servico StorSvc: manual>> "%L
 :: amount of RAM (by request): on, managed by Windows, on PCs with less than 32 GB; off from 32 GB up. In a single
 :: PowerShell (each one takes about 3 seconds to open in the VM).
 powershell -NoProfile -ExecutionPolicy Bypass -File "%X%memory.ps1" >>"%LOG%" 2>&1
+:: SysMain and Prefetch on, whatever is chosen in the window of the first login (by request: in the VM, Windows uses
+:: less RAM with SysMain on). Prefetch is in memory.reg; ReadyBoot is the part of it that reads ahead during the boot. After
+:: memory.ps1 on purpose: SysMain only starts on the restart at the end, and it starts with memory compression off.
+sc config SysMain start= auto >nul 2>&1 && (echo Servico SysMain: ligado>> "%LOG%") || (echo AVISO: o servico SysMain nao foi ligado>> "%LOG%")
+reg add "HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\ReadyBoot" /v Start /t REG_DWORD /d 1 /f >nul 2>&1
 :: Disk write cache on. CacheIsPowerProtected is left out: it stops Windows from flushing the cache to the disk, and a
 :: power failure can corrupt Windows (it changes neither FPS nor input).
 for /f "tokens=*" %%i in ('reg query "HKLM\SYSTEM\CurrentControlSet\Enum\SCSI" 2^>nul ^| findstr "HKEY"') do (
@@ -282,7 +302,7 @@ copy /y "%X%msi.ps1" "%SYSTEMROOT%\FiveMApps\msi.ps1" >nul 2>&1
 schtasks /create /tn "FiveM OS MSI" /sc onstart /ru SYSTEM /rl highest /tr "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File %SYSTEMROOT%\FiveMApps\msi.ps1" /f >nul 2>&1
 schtasks /run /tn "FiveM OS MSI" >nul 2>&1
 schtasks /query /tn "FiveM OS MSI" >nul 2>&1 && (echo MSI mode: tarefa "FiveM OS MSI" criada>> "%LOG%") || (echo AVISO: a tarefa "FiveM OS MSI" nao foi criada>> "%LOG%")
-:: The 5 tasks below are created by tasks.ps1, in a single PowerShell (a faster installation, by request: there used to
+:: The 6 tasks below are created by tasks.ps1, in a single PowerShell (a faster installation, by request: there used to
 :: be 6 PowerShells, one after the other, and each one takes about 3 seconds just to open in the VM). It also makes
 :: "FiveM OS Limpeza" run on battery (schtasks creates the task only for when the PC is plugged in). All of them as
 :: SYSTEM and hidden, except the choice window, which has to show up on the user's screen.
@@ -307,11 +327,13 @@ copy /y "%X%usb.ps1" "%SYSTEMROOT%\FiveMApps\usb.ps1" >nul 2>&1
 :: - Choice window (by request; task "FiveM OS Escolha"): on the first login after the final restart, asks whether to
 ::   turn the services that a "telagem" checks back on. choice.ps1 is the window; quiet.vbs opens it without a black
 ::   window flashing.
-:: - Right-click menu (by request): "Limpar a RAM" (task "FiveM OS RAM": clear-ram.ps1) and "Deletar arquivos
-::   temporarios" (task "FiveM OS Temp": cleanup.cmd temp). Both without a schedule: only the click starts them.
+:: - "Limpar a RAM" of the right-click menu (by request; task "FiveM OS RAM", without a schedule): clear-ram.ps1.
 copy /y "%X%choice.ps1" "%SYSTEMROOT%\FiveMApps\choice.ps1" >nul 2>&1
 copy /y "%X%clear-ram.ps1" "%SYSTEMROOT%\FiveMApps\clear-ram.ps1" >nul 2>&1
 copy /y "%X%quiet.vbs" "%SYSTEMROOT%\FiveMApps\quiet.vbs" >nul 2>&1
+:: - 0.5 ms timer (by request; task "FiveM OS Timer"): FivemOS-Timer.exe stays open from the boot on. Its source is
+::   timer.c, next to it.
+copy /y "%X%FivemOS-Timer.exe" "%SYSTEMROOT%\FiveMApps\FivemOS-Timer.exe" >nul 2>&1
 powershell -NoProfile -ExecutionPolicy Bypass -File "%X%tasks.ps1" >>"%LOG%" 2>&1
 :: USB runs as SYSTEM through the task: waits up to 60 s to put the result in this log
 for /l %%i in (1,1,60) do if not exist "%SYSTEMROOT%\FiveMApps\usb-resumo.txt" ping -n 2 127.0.0.1 >nul
@@ -322,10 +344,8 @@ if exist "%SYSTEMROOT%\FiveMApps\usb-resumo.txt" (type "%SYSTEMROOT%\FiveMApps\u
 :: background apps
 echo - Barra de tarefas, papel de parede e apps em segundo plano...
 >"%PROG%" echo 94 Barra de tarefas, papel de parede e segundo plano...
-:: Right-click menu of the desktop (by request): a single entry, "Fivem OS", with three items. The first two start the
-:: tasks "FiveM OS RAM" and "FiveM OS Temp" (no administrator prompt); the Recycle Bin one is Windows' own command, which
-:: asks before it deletes and stays gray with the bin empty. The name of the second one has an accent: tasks.ps1 has
-:: already written it.
+:: Right-click menu of the desktop (by request): a single entry, "Fivem OS", with two items. The RAM one starts the task
+:: "FiveM OS RAM" (no administrator prompt); the Explorer one is for when the taskbar freezes.
 set "MENU=HKLM\SOFTWARE\Classes\DesktopBackground\Shell\FivemOS"
 set "QUIETO=%SYSTEMROOT%\System32\wscript.exe //B //Nologo %SYSTEMROOT%\FiveMApps\quiet.vbs"
 reg add "%MENU%" /v MUIVerb /t REG_SZ /d "Fivem OS" /f >nul 2>&1
@@ -333,13 +353,10 @@ reg add "%MENU%" /v SubCommands /t REG_SZ /d "" /f >nul 2>&1
 reg add "%MENU%\shell\01ram" /v MUIVerb /t REG_SZ /d "Limpar a RAM" /f >nul 2>&1
 reg add "%MENU%\shell\01ram" /v Icon /t REG_SZ /d "%SYSTEMROOT%\System32\Taskmgr.exe,0" /f >nul 2>&1
 reg add "%MENU%\shell\01ram\command" /ve /t REG_SZ /d "%QUIETO% ram" /f >nul 2>&1
-reg add "%MENU%\shell\02temp" /v Icon /t REG_SZ /d "%SYSTEMROOT%\System32\cleanmgr.exe,0" /f >nul 2>&1
-reg add "%MENU%\shell\02temp\command" /ve /t REG_SZ /d "%QUIETO% temp" /f >nul 2>&1
-reg add "%MENU%\shell\03bin" /v MUIVerb /t REG_SZ /d "Esvaziar a Lixeira" /f >nul 2>&1
-reg add "%MENU%\shell\03bin" /v Icon /t REG_SZ /d "%SYSTEMROOT%\System32\imageres.dll,-54" /f >nul 2>&1
-reg add "%MENU%\shell\03bin" /v CommandStateHandler /t REG_SZ /d "{c9298eef-69dd-4cdd-b153-bdbc38486781}" /f >nul 2>&1
-reg add "%MENU%\shell\03bin\command" /v DelegateExecute /t REG_SZ /d "{48527bb3-e8de-450b-8910-8c4099cb8624}" /f >nul 2>&1
-reg query "%MENU%\shell\03bin\command" /v DelegateExecute >nul 2>&1 && (echo Menu do botao direito: criado>> "%LOG%") || (echo AVISO: o menu do botao direito nao foi criado>> "%LOG%")
+reg add "%MENU%\shell\02explorer" /v MUIVerb /t REG_SZ /d "Reiniciar o Explorer" /f >nul 2>&1
+reg add "%MENU%\shell\02explorer" /v Icon /t REG_SZ /d "%SYSTEMROOT%\explorer.exe,0" /f >nul 2>&1
+reg add "%MENU%\shell\02explorer\command" /ve /t REG_SZ /d "%QUIETO% explorer" /f >nul 2>&1
+reg query "%MENU%\shell\02explorer\command" /ve >nul 2>&1 && (echo Menu do botao direito: criado>> "%LOG%") || (echo AVISO: o menu do botao direito nao foi criado>> "%LOG%")
 :: "Meet Now" button hidden
 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer" /v HideSCAMeetNow /t REG_DWORD /d 1 /f >nul 2>&1
 reg add "HKLM\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer" /v HideSCAMeetNow /t REG_DWORD /d 1 /f >nul 2>&1

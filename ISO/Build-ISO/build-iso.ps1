@@ -335,6 +335,78 @@ function TirarRunOnceExtras($sc) {
     $cod = if ($b -match '[^\x00-\x7F]') { New-Object Text.UTF8Encoding $false } else { New-Object Text.ASCIIEncoding }
     [IO.File]::WriteAllText($sc, $b, $cod)
 }
+# The part of the games of ajustes-fps.ps1 (see ArrumarAjustesFps, below)
+$listaJogos = @'
+# ---------- FiveM e GTA V em "Alto desempenho" (Configuracoes > Elementos graficos) ----------
+# (Fivem OS: this part comes from Build-ISO, by request.) Puts FiveM, the program that runs its game and GTA V in the
+# "High performance" list, wherever they are installed. A choice that the person made there is never changed.
+$ini = $ErrorActionPreference; $ErrorActionPreference = 'SilentlyContinue'
+$jogos = New-Object Collections.Generic.List[IO.FileInfo]
+function JuntarJogo([string]$c) { if ($c -and -not ($jogos | Where-Object { $_.FullName -eq $c })) { $jogos.Add([IO.FileInfo]$c) } }
+# FiveM: the default folder and the last one it was opened from. FiveM.exe and the two versions in use (3258 is the one
+# that opens with FiveM, 3889 the default of the servers) go in even before the files exist
+$apps = @("$env:LOCALAPPDATA\FiveM\FiveM.app")
+$ultima = "$((Get-ItemProperty 'HKCU:\Software\CitizenFX\FiveM').'Last Run Location')".TrimEnd('\')
+if ($ultima -and (Test-Path -LiteralPath $ultima) -and $apps -notcontains $ultima) { $apps += $ultima }
+$gta = @("${env:ProgramFiles(x86)}\Steam\steamapps\common\Grand Theft Auto V", "$env:ProgramFiles\Rockstar Games\Grand Theft Auto V",
+    "$env:ProgramFiles\Epic Games\GTAV")
+foreach ($a in $apps) {
+    JuntarJogo "$(Split-Path $a)\FiveM.exe"
+    $sub = "$a\data\cache\subprocess"
+    foreach ($v in 3258, 3889) { JuntarJogo "$sub\FiveM_b${v}_GTAProcess.exe" }
+    foreach ($x in Get-ChildItem -LiteralPath $sub -File) { if ($x.Name -match '^FiveM.*GTAProcess\.exe$') { JuntarJogo $x.FullName } }
+    # the GTA V folder that FiveM uses
+    foreach ($l in Get-Content -LiteralPath "$a\CitizenFX.ini") { if ($l -match '^\s*IVPath\s*=\s*(.+?)\s*$') { $gta += $Matches[1] } }
+}
+# GTA V: the folders that Rockstar, Steam (every library) and Epic have on record
+foreach ($k in 'HKLM:\SOFTWARE\WOW6432Node\Rockstar Games', 'HKLM:\SOFTWARE\Rockstar Games') {
+    foreach ($n in Get-ChildItem $k) {
+        foreach ($v in 'InstallFolder', 'InstallFolderSteam', 'InstallFolderEpic') { if ($d = $n.GetValue($v)) { $gta += $d; $gta += ($d -replace '\\GTAV\\?$', '') } }
+    }
+}
+$steam = "$((Get-ItemProperty 'HKCU:\Software\Valve\Steam').SteamPath)".Replace('/', '\')
+if ($steam) {
+    foreach ($m in [regex]::Matches("$(Get-Content -Raw -LiteralPath "$steam\steamapps\libraryfolders.vdf")", '"path"\s+"([^"]+)"')) {
+        $c = "$($m.Groups[1].Value.Replace('\\', '\'))\steamapps\common"
+        $gta += "$c\Grand Theft Auto V", "$c\Grand Theft Auto V Enhanced"
+    }
+}
+foreach ($x in Get-ChildItem "$env:ProgramData\Epic\EpicGamesLauncher\Data\Manifests\*.item") {
+    if ($d = (Get-Content -Raw -LiteralPath $x.FullName | ConvertFrom-Json).InstallLocation) { $gta += $d.Replace('/', '\') }
+}
+foreach ($d in $gta) { $c = "$($d.TrimEnd('\'))\GTA5.exe"; if (Test-Path -LiteralPath $c) { JuntarJogo $c } }
+$gpuPref = 'HKCU:\Software\Microsoft\DirectX\UserGpuPreferences'
+if (-not (Test-Path $gpuPref)) { New-Item $gpuPref -Force | Out-Null }
+function AltoDesempenho([string]$c) {
+    if ((Get-Item $gpuPref).GetValue($c)) { return }   # the person's choice stays
+    New-ItemProperty $gpuPref -Name $c -Value 'GpuPreference=2;' -PropertyType String -Force | Out-Null
+    Log "Alto desempenho: $c"
+}
+# Exclusive fullscreen: without the "fullscreen optimizations". It holds for GTA5.exe; FiveM erases it from its own
+# files every time it opens, and has its own option for that ("Full Screen (Exclusive)")
+$camadas = 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers'
+if (-not (Test-Path $camadas)) { New-Item $camadas -Force | Out-Null }
+$ifeo = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options'
+foreach ($j in $jogos) {
+    if (-not (Get-Item $camadas).GetValue($j.FullName)) {
+        New-ItemProperty $camadas -Name $j.FullName -Value '~ DISABLEDXMAXIMIZEDWINDOWEDMODE' -PropertyType String -Force | Out-Null
+        Log "Tela cheia exclusiva: $($j.FullName)"
+    }
+    AltoDesempenho $j.FullName
+    # high processor priority for a version of FiveM that came out after this ISO (extras.cmd does the ones of today)
+    $po = "$ifeo\$($j.Name)\PerfOptions"
+    if ($j.Name -match '^FiveM.*GTAProcess\.exe$' -and -not (Test-Path -LiteralPath $po)) {
+        New-Item $po -Force | Out-Null
+        New-ItemProperty $po -Name CpuPriorityClass -Value 3 -PropertyType DWord -Force | Out-Null
+        Log "Prioridade alta: $($j.Name)"
+    }
+}
+# GTA V Enhanced: only the list
+foreach ($d in $gta) { $c = "$($d.TrimEnd('\'))\GTA5_Enhanced.exe"; if (Test-Path -LiteralPath $c) { AltoDesempenho $c } }
+$ErrorActionPreference = $ini
+
+
+'@
 # ajustes-fps.ps1: it no longer copies, changes or imports "Base Profile.nip" (everyone uses their own). The Save of
 # that file was what gave "access denied". MPO and P0 State stay (once per driver version).
 # And FSO (fullscreen optimizations) of FiveM and GTA V stays off, as it always was (back by request; see further
@@ -375,13 +447,23 @@ function ArrumarAjustesFps($af) {
             Write-Host "  WARNING: did not recognize the FSO part in $af. FiveM and GTA V keep FSO on. Send me that file." -ForegroundColor Yellow
         }
     }
+    # "High performance" list (by request): the whole part of the games is replaced by the one in $listaJogos, and it
+    # goes to before the USB one, so that nothing slow or stuck there holds it back
+    $antesLista = $b
+    $parte = [regex]'(?ms)^# -{10} FiveM e GTA V em [^\r\n]*\r?\n.*?(?=^# -{10} )'
+    $usb = [regex]'(?m)^# -{10} USB e rede'
+    if ($parte.Matches($b).Count -eq 1 -and $usb.Matches($b).Count -eq 1) {
+        $b = $parte.Replace($b, '', 1)
+        $b = $b.Insert($usb.Match($b).Index, $listaJogos.Replace("`r", '').Replace("`n", $nl))
+    } else { Write-Host "  WARNING: did not recognize the part of the games in $af. The High performance list stays as it was. Send me that file." -ForegroundColor Yellow }
     if ($b -eq $a) { return }
     $erros = $null; [System.Management.Automation.Language.Parser]::ParseInput($b, [ref]$null, [ref]$erros) | Out-Null
     if ($erros.Count) { Write-Host "  WARNING: could not fix $af without breaking the script. Send me that file." -ForegroundColor Yellow; return }
     $cod = if ($b -match '[^\x00-\x7F]') { New-Object Text.UTF8Encoding $true } else { New-Object Text.ASCIIEncoding }
     [IO.File]::WriteAllText($af, $b, $cod)
     if ($semNip -ne $a) { Write-Host "  ajustes-fps.ps1: no longer copies, changes or imports Base Profile.nip ($af)" -ForegroundColor Green }
-    if ($b -ne $semNip) { Write-Host "  ajustes-fps.ps1: FiveM and GTA V with FSO off again (exclusive fullscreen, as until v1.1) ($af)" -ForegroundColor Green }
+    if ($b -ne $antesLista) { Write-Host "  ajustes-fps.ps1: FiveM and GTA V go into the High performance list by themselves, from any folder ($af)" -ForegroundColor Green }
+    if ($antesLista -ne $semNip) { Write-Host "  ajustes-fps.ps1: FiveM and GTA V with FSO off again (exclusive fullscreen, as until v1.1) ($af)" -ForegroundColor Green }
 }
 # tweaks.ps1: some "Autologger" entries (NetCore, RadioMgr...) are protected by Windows, and Set-ItemProperty filled the
 # screen with red errors. Now it skips those silently (the others stay off).
@@ -595,7 +677,7 @@ foreach ($e in Get-WindowsImage -ImagePath $wim) {
         RegX "add `"$cv\Explorer\Accent`" /v AccentPalette /t REG_BINARY /d a6d8ff0076b9ed00429ce3000078d700005a9e000042750000264200f7630c00 /f"
 
         # 4) Heavy cut: no Windows Update, no Store, no Defender, no printer
-        $desligar = @(
+        $desligar = @(   # SysMain: extras.cmd turns it back on at the end of the installation (by request)
             # Windows Update and Store
             'wuauserv', 'UsoSvc', 'WaaSMedicSvc', 'DoSvc', 'InstallService',
             # Defender, Windows Security

@@ -1,5 +1,6 @@
 # FiveM OS - memory (extras.cmd calls it, in part 6). What it prints goes to FiveMExtras-log.txt.
-# - Page Combining and memory compression off (the "Memory Compression" process goes away);
+# - Page Combining and memory compression off (the "Memory Compression" process goes away). SysMain is still off at this
+#   point, so the two commands end with an error, but the choice is saved before that, and SysMain follows it later;
 # - page file by the amount of RAM (by request): on PCs with less than 32 GB it stays on, managed by Windows (the Windows
 #   default); from 32 GB up it is off, as before. It used to be off on every PC, because memory.reg came after tweaks.ps1.
 #   Without it, all the memory that the programs ask for has to fit in the RAM; with 8 or 16 GB, a heavy FiveM server can

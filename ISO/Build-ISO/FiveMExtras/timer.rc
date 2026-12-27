@@ -1,0 +1,24 @@
+/* What Task Manager and the properties of the file show (see timer.c) */
+1 VERSIONINFO
+FILEVERSION 1,0,0,0
+PRODUCTVERSION 1,0,0,0
+FILEOS 0x40004
+FILETYPE 1
+{
+  BLOCK "StringFileInfo"
+  {
+    BLOCK "040904B0"
+    {
+      VALUE "FileDescription", "Fivem OS - timer 0,5 ms"
+      VALUE "FileVersion", "1.0.0.0"
+      VALUE "InternalName", "FivemOS-Timer"
+      VALUE "OriginalFilename", "FivemOS-Timer.exe"
+      VALUE "ProductName", "Fivem OS"
+      VALUE "ProductVersion", "1.0.0.0"
+    }
+  }
+  BLOCK "VarFileInfo"
+  {
+    VALUE "Translation", 0x409, 1200
+  }
+}

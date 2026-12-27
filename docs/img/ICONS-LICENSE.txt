@@ -2,7 +2,7 @@ Where the icons of the site (docs/img) and of the README (images/icons) come fro
 
 - Program logos: Simple Icons (https://simpleicons.org), CC0 1.0 license. The trademarks belong to their owners.
 - The Fivem OS cube, Windows Update, the printer, the memory stick, the graphics card, the three lines and the
-  close button of the menu, and the check mark: made for this project.
+  close button of the menu, the arrow of the home page, and the check mark: made for this project.
 - All the others: Material Symbols, by Google (https://github.com/google/material-design-icons), Apache 2.0 license,
   with the full text below. They were modified: size, position and color, and some got a red x.
 

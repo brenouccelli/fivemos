@@ -1,20 +1,43 @@
 // The texts below follow the language of the page: 'pt-BR' or 'en'
 const language = document.documentElement.lang;
 
+// ===== Touch =====
+// Tells the CSS where a button or a line was touched. The light and the movements are in css/style.css.
+document.addEventListener('click', (event) => {
+  const item = event.target.closest('a, button, summary, label');
+  if (!item || event.target.matches('input')) return; // a label also sends the click of its own input
+  const area = item.getBoundingClientRect();
+  const byKeyboard = event.detail === 0; // there is no point: the light starts in the middle
+  item.style.setProperty('--touch-x', byKeyboard ? '50%' : event.clientX - area.left + 'px');
+  item.style.setProperty('--touch-y', byKeyboard ? '50%' : event.clientY - area.top + 'px');
+  item.classList.remove('touched');
+  item.getBoundingClientRect(); // makes the browser notice, so that a second touch also plays
+  item.classList.add('touched');
+});
+
+for (const end of ['animationend', 'animationcancel']) {
+  document.addEventListener(end, ({ target: item, animationName }) => {
+    if (animationName === 'light') item.classList.remove('touched');
+  });
+}
+
+// The iPhone only shows a button being pressed (:active) on pages that listen to touches
+document.addEventListener('touchstart', () => {}, { passive: true });
+
+// Clicked a download: the arrow of the button drops a few times
+for (const button of document.querySelectorAll('#iso-link, .btn-bat')) {
+  button.addEventListener('click', () => button.classList.add('downloading'));
+  button.addEventListener('animationend', ({ animationName }) => {
+    if (animationName === 'drop') button.classList.remove('downloading');
+  });
+}
+
 // ===== Scrolling =====
-// The setup window, the shortcuts and the steps that were off screen come in again when they show up.
+// The setup window, the shortcuts and the steps that were off screen come in when they show up.
 const entrance = new IntersectionObserver((entries) => {
   for (const { target: item, isIntersecting: onScreen } of entries) {
-    if (!onScreen) {
-      item.dataset.offscreen = '';
-      continue;
-    }
-    entrance.unobserve(item);
-    if ('offscreen' in item.dataset) {
-      item.style.animation = 'none';
-      item.getBoundingClientRect(); // makes the browser notice that the animation stopped
-      item.style.animation = '';
-    }
+    item.toggleAttribute('data-offscreen', !onScreen);
+    if (onScreen) entrance.unobserve(item);
   }
 }, { rootMargin: '0px 0px 60px' });
 
@@ -188,7 +211,6 @@ if (steps) {
   const boxes = [...steps.querySelectorAll('input')];
   const count = document.getElementById('steps-count');
   const bar = document.getElementById('steps-bar');
-  const download = document.getElementById('iso-link');
   const words = {
     'pt-BR': { of: ' de ', done: 'Concluída' },
     en: { of: ' of ', done: 'Completed' },
@@ -205,7 +227,7 @@ if (steps) {
     const checked = boxes.filter((box) => box.checked);
     const all = checked.length === boxes.length;
     count.textContent = all ? words.done : checked.length + words.of + boxes.length;
-    bar.style.transform = 'scaleX(' + checked.length / boxes.length + ')';
+    bar.style.setProperty('--done', checked.length / boxes.length);
     steps.parentElement.classList.toggle('done', all);
     try {
       localStorage.setItem('fivemos-steps', JSON.stringify(checked.map((box) => box.id)));
@@ -214,10 +236,4 @@ if (steps) {
 
   steps.addEventListener('change', update);
   update();
-
-  // Clicked download: the arrow of the button drops three times
-  download.addEventListener('click', () => download.classList.add('downloading'));
-  download.addEventListener('animationend', (event) => {
-    if (event.animationName === 'drop') download.classList.remove('downloading');
-  });
 }

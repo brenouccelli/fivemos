@@ -1,5 +1,5 @@
-/* Changed this file, a script or an icon? Raise every ?v= on the pages of both languages (and the one of the check mark,
-   below), otherwise people who already opened the site keep seeing the old version for a while */
+/* Changed this file, a script or an icon? Raise every ?v= on the pages of both languages (and the ones of the arrow and of
+   the check mark, below), otherwise people who already opened the site keep seeing the old version for a while */
 /* ===== Colors ===== */
 :root {
   color-scheme: dark;
@@ -23,12 +23,43 @@
   --open: .92;
   --turn: 12deg;
   --pull: -100%;
+  --press: .92;
+  --pop: .5;
+  --ring: 12px;
+  --light: 24px;
+
+  /* Goes a little past the end and comes back, like a spring */
+  --spring: cubic-bezier(.34, 1.56, .64, 1);
+}
+
+/* These numbers can be animated: the size of the light, and the two edges of the choice buttons */
+@property --spread {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 130px;
+}
+
+@property --fast {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --slow {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
 }
 
 /* ===== Base ===== */
 * {
   box-sizing: border-box;
   min-width: 0;
+}
+
+/* Without the gray rectangle that phones draw over what was touched. The light, below, takes its place */
+html {
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -88,7 +119,7 @@ a {
 :focus-visible {
   outline: 3px solid var(--yellow);
   outline-offset: 3px;
-  border-radius: 4px;
+  border-radius: 12px;
 }
 
 /* Each part of the page takes the full width (band) and the text stays in the middle (content) */
@@ -112,6 +143,41 @@ a {
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   gap: 0 clamp(28px, 5vw, 72px);
   align-items: baseline;
+}
+
+/* ===== Buttons =====
+   Round. They shrink under the finger and spring back */
+[class^="btn-"],
+.menu-header button {
+  position: relative;
+  border-radius: 99px;
+  transition: transform .5s var(--spring), background-color .2s;
+}
+
+[class^="btn-"]:active,
+.menu-header button:active {
+  transform: scale(var(--press));
+  transition-duration: .1s;
+}
+
+/* The light: spreads from the point that was touched and fades. js/script.js gives the point and the touched class */
+:is([class^="btn-"], .menu-header button, .choice label, .row summary, .shortcut, .steps label, .menu a)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle var(--spread) at var(--touch-x) var(--touch-y), rgb(255 255 255 / .35), transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* On the lines of a list it is wide and low, to end before the edges */
+:is(.row summary, .shortcut, .steps label, .menu a)::before {
+  background: radial-gradient(calc(var(--spread) * 2) 50% at var(--touch-x) 50%, rgb(255 255 255 / .22), transparent);
+}
+
+.touched::before {
+  animation: light .8s ease-out;
 }
 
 /* ===== Header ===== */
@@ -156,7 +222,6 @@ a {
   color: #fff;
   font: 500 14px/1 Inter, sans-serif;
   text-decoration: none;
-  transition: background .12s;
 }
 
 .btn-github,
@@ -173,9 +238,9 @@ a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 36px;
+  min-width: 44px;
   min-height: 44px;
-  margin-right: -6px;
+  margin: 0 -10px 0 -4px;
   color: #fff;
   font: 600 14px/1 Inter, sans-serif;
   text-decoration: none;
@@ -194,6 +259,11 @@ a {
   border: 0;
   background: none;
   cursor: pointer;
+}
+
+/* Open menu: the button keeps a circle */
+.header:has(+ .menu:popover-open) .btn-menu {
+  background-color: var(--button);
 }
 
 .menu {
@@ -230,7 +300,6 @@ a {
   backdrop-filter: blur(4px);
   opacity: 0;
   touch-action: none;
-  -webkit-tap-highlight-color: transparent;
   transition: opacity .25s;
 }
 
@@ -286,6 +355,7 @@ a {
 .menu li a,
 .menu-socials a {
   display: flex;
+  position: relative;
   align-items: center;
   gap: 14px;
   min-height: 48px;
@@ -294,7 +364,19 @@ a {
 }
 
 .menu li a {
-  padding-inline: 20px;
+  margin-inline: 8px;
+  padding-inline: 12px;
+  border-radius: 99px;
+  transition: background-color .2s;
+}
+
+/* The items come in one after another, and the X turns into place */
+.menu:popover-open li {
+  animation: arrive .45s cubic-bezier(.2, .8, .2, 1) calc(var(--n) * 35ms + 60ms) backwards;
+}
+
+.menu:popover-open .menu-header img {
+  animation: turn .5s var(--spring) .1s backwards;
 }
 
 .menu li a:focus-visible {
@@ -356,35 +438,64 @@ a {
 .btn-download {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 30px;
   min-height: 60px;
-  padding: 0 30px;
+  padding: 0 19px 0 28px;
   background: #fff;
   color: var(--background);
   font: 500 17px/1 Inter, sans-serif;
   text-decoration: none;
-  transition: transform .12s, background .12s;
+  isolation: isolate;
 }
 
-.btn-download:active {
-  transform: translateY(2px);
+/* The dark circle behind the arrow. Touched, or with the mouse over it, it grows and fills the button.
+   It has its own copy of the word, in white: the letters change color exactly where the circle passes.
+   The second content is the same without being read twice by screen readers, for the browsers that know it */
+.btn-download::after {
+  content: "Download";
+  content: "Download" / "";
+  display: flex;
+  align-items: center;
+  position: absolute;
+  inset: 2px;
+  padding-left: 26px;
+  border-radius: inherit;
+  background: var(--background);
+  color: #fff;
+  clip-path: circle(22px at calc(100% - 28px) 50%);
+  transition: clip-path .6s cubic-bezier(.5, 0, .2, 1);
 }
 
-/* The arrow hops twice after the page opens */
-.btn-download img {
-  animation: dip .5s ease-in-out 1.3s 2;
-  transition: transform .2s;
+.btn-download:is(.touched, .downloading)::after {
+  clip-path: circle(130% at calc(100% - 28px) 50%);
 }
 
-/* Clicked download: the arrow drops three times (the class comes from js/script.js) */
-.btn-download.downloading img {
-  animation: dip .5s ease-in-out 1.3s 2, drop .7s ease-in-out 3;
+/* The arrow and the light stay above the circle */
+.btn-download svg {
+  position: relative;
+  fill: #fff;
 }
 
-.btn-download img,
-.btn-github img,
-.btn-discord img,
-.btn-bat img {
+.btn-download svg,
+.btn-download::before {
+  z-index: 1;
+}
+
+/* From time to time, the arrow drops into the tray */
+.btn-download .arrow {
+  animation: fall 3.6s ease-in-out 1.2s infinite;
+}
+
+/* Clicked a download: the arrow drops a few times (the class comes from js/script.js) */
+.btn-download.downloading .arrow {
+  animation: drop .7s ease-in-out 3;
+}
+
+.btn-bat.downloading img {
+  animation: drop .7s ease-in-out 2;
+}
+
+[class^="btn-"] :is(img, svg) {
   flex: none;
 }
 
@@ -537,6 +648,7 @@ body:has(.cube) {
 /* Shortcuts to the other pages: big icons from the list, the sentence below them and the arrow on the right */
 .shortcut {
   display: grid;
+  position: relative;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 18px 24px;
   align-items: center;
@@ -578,17 +690,43 @@ body:has(.cube) {
   max-width: 480px;
 }
 
+/* The icons grow into place one after another. Touched, or with the mouse over the line, they hop in a wave */
+.icons img {
+  --icon: 0;
+  --grow: pop .5s var(--spring) calc(var(--n) * 55ms + var(--icon) * 60ms + .1s) backwards;
+  animation: var(--grow);
+}
+
+.icons img:nth-child(2) { --icon: 1; }
+.icons img:nth-child(3) { --icon: 2; }
+.icons img:nth-child(4) { --icon: 3; }
+.icons img:nth-child(5) { --icon: 4; }
+.icons img:nth-child(6) { --icon: 5; }
+
+.shortcut.touched .icons img {
+  animation: var(--grow), hop .4s ease-in-out calc(var(--icon) * 45ms);
+}
+
 .shortcut p {
   color: var(--text);
   font-size: 16px;
   text-wrap: balance;
 }
 
+/* The arrow, in a circle. Touched, it leaves on the right and comes back on the left */
 .shortcut::after {
-  content: "→";
+  content: "";
   grid-area: 1 / 2 / span 2;
-  font-size: 26px;
-  transition: transform .2s;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--button) url(../img/arrow.svg?v=12) center / 20px no-repeat;
+  transition: background-color .2s;
+}
+
+.shortcut.touched::after {
+  background-color: #4a4a4a;
+  animation: fly .5s ease-in-out;
 }
 
 /* ===== Inner pages ===== */
@@ -615,6 +753,11 @@ body:has(.cube) {
   margin-bottom: 6px;
   color: var(--gray);
   text-decoration: none;
+  transition: transform .4s var(--spring), color .12s;
+}
+
+.back:active {
+  transform: translateX(calc(var(--move) * -1));
 }
 
 .note {
@@ -626,38 +769,46 @@ body:has(.cube) {
 
 /* ===== Choice buttons (programs) ===== */
 .choice {
-  --options: 3;
-  --chosen: 0;
+  --last: 2;
+  --fast: 0;
+  --slow: 0;
   display: inline-grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   position: relative;
   max-width: 100%;
   margin-bottom: 24px;
+  padding: 4px;
+  border-radius: 99px;
   background: var(--dark-gray);
+  transition: --fast .25s ease-out, --slow .5s cubic-bezier(.3, .7, .2, 1);
 }
 
 .choice:has(label:nth-child(2) :checked) {
-  --chosen: 1;
+  --fast: 1;
+  --slow: 1;
 }
 
 .choice:has(label:nth-child(3) :checked) {
-  --chosen: 2;
+  --fast: 2;
+  --slow: 2;
 }
 
-/* The white background, which slides to the chosen option */
+/* The white background. One edge goes to the chosen option before the other, so it stretches on the way */
 .choice::before {
+  --option: calc((100% - 8px) / (var(--last) + 1));
   content: "";
   position: absolute;
-  inset: 0 auto 0 0;
-  width: calc(100% / var(--options));
+  inset-block: 4px;
+  left: calc(4px + min(var(--fast), var(--slow)) * var(--option));
+  right: calc(4px + (var(--last) - max(var(--fast), var(--slow))) * var(--option));
+  border-radius: 99px;
   background: #fff;
-  transform: translateX(calc(var(--chosen) * 100%));
-  transition: transform .3s cubic-bezier(.2, .8, .2, 1);
 }
 
 .choice label {
   position: relative;
+  border-radius: 99px;
 }
 
 .choice input {
@@ -675,9 +826,11 @@ body:has(.cube) {
   font-size: 14px;
   font-weight: 500;
   line-height: 1.2;
+  position: relative;
+  border-radius: 99px;
   text-align: center;
   cursor: pointer;
-  transition: background .15s, color .25s;
+  transition: background-color .15s, color .25s;
 }
 
 .choice input:checked + span {
@@ -708,6 +861,7 @@ body:has(.cube) {
 
 .row summary {
   display: block;
+  position: relative;
   border-top: 1px solid var(--line);
   color: var(--text);
   list-style: none;
@@ -737,16 +891,19 @@ body:has(.cube) {
   grid-template-columns: 26px minmax(min-content, 1fr) 20px;
 }
 
-/* The plus sign: two strokes. When the item is open, it turns into an X */
+/* The plus sign: two strokes. When the item is open, it turns into an X and a circle grows behind it */
 .row-header::after {
   content: "";
   grid-column: -2;
-  height: 20px;
+  justify-self: end;
+  width: 30px;
+  height: 30px;
   background:
     linear-gradient(currentColor 0 0) center / 14px 2px no-repeat,
-    linear-gradient(currentColor 0 0) center / 2px 14px no-repeat;
+    linear-gradient(currentColor 0 0) center / 2px 14px no-repeat,
+    radial-gradient(closest-side, var(--button) calc(100% - 1px), transparent) center / 0 0 no-repeat;
   color: var(--gray);
-  transition: transform .2s, color .12s;
+  transition: transform .5s var(--spring), background-size .3s, color .12s;
 }
 
 .row details[open] summary {
@@ -754,7 +911,13 @@ body:has(.cube) {
 }
 
 .row details[open] .row-header::after {
-  transform: rotate(45deg);
+  background-size: 14px 2px, 2px 14px, 30px 30px;
+  color: #fff;
+  transform: rotate(135deg);
+}
+
+.row details[open] .row-header img {
+  animation: jump .4s;
 }
 
 .row summary:focus-visible {
@@ -894,19 +1057,19 @@ body:has(.cube) {
   font-weight: 600;
 }
 
-/* The same bar as in the setup window */
+/* --done goes from 0 to 1. It comes from js/script.js */
 .progress {
-  height: 14px;
-  margin-top: 16px;
-  background: conic-gradient(#767676 25%, #0000 0) 0 0 / 3px 3px;
+  height: 8px;
+  margin-top: 18px;
+  border-radius: 99px;
+  background: var(--line);
 }
 
 #steps-bar {
   height: 100%;
   background: var(--green);
-  transform: scaleX(0);
-  transform-origin: 0 50%;
-  transition: transform .5s cubic-bezier(.2, .8, .2, 1);
+  clip-path: inset(0 calc(100% - var(--done, 0) * 100%) 0 0 round 99px);
+  transition: clip-path .6s cubic-bezier(.2, .8, .2, 1);
 }
 
 /* One column for each step */
@@ -938,17 +1101,22 @@ body:has(.cube) {
   opacity: 0;
 }
 
-/* Square with the number of the step. Checked, it turns green with the check mark */
+/* Circle with the number of the step. Checked, it turns green with the check mark */
 .box {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   margin-bottom: 14px;
   border: 2px solid var(--gray);
+  border-radius: 50%;
   color: var(--white);
   font: 600 16px/1 Inter, sans-serif;
-  transition: background-color .15s, border-color .15s;
+  transition: transform .5s var(--spring), background-color .15s, border-color .15s;
+}
+
+.steps label:active .box {
+  transform: scale(calc(var(--press) * var(--press)));
 }
 
 .box::before,
@@ -966,7 +1134,7 @@ body:has(.cube) {
   content: "";
   width: 24px;
   height: 24px;
-  background: url(../img/done.svg?v=11) center / contain no-repeat;
+  background: url(../img/done.svg?v=12) center / contain no-repeat;
   clip-path: inset(0 100% 0 0);
   transition: clip-path .25s .1s;
 }
@@ -974,7 +1142,7 @@ body:has(.cube) {
 .steps input:checked + .box {
   border-color: var(--green);
   background-color: var(--green);
-  animation: jump .35s;
+  animation: jump .35s, ring .6s ease-out;
 }
 
 .steps input:checked + .box::before {
@@ -985,9 +1153,9 @@ body:has(.cube) {
   clip-path: inset(0);
 }
 
-/* All 5 checked: the squares hop one after another (the class comes from js/script.js) */
+/* All 5 checked: the circles hop one after another (the class comes from js/script.js) */
 .done input:checked + .box {
-  animation: jump .35s, celebrate .5s calc(.35s + var(--n) * 80ms);
+  animation: jump .35s, ring .6s ease-out, celebrate .5s calc(.35s + var(--n) * 80ms);
 }
 
 .done #steps-count {
@@ -1003,8 +1171,8 @@ body:has(.cube) {
 /* The icon of the step sits next to the number */
 .steps img {
   position: absolute;
-  top: 2px;
-  left: 50px;
+  top: 3px;
+  left: 52px;
   transition: opacity .15s;
 }
 
@@ -1079,12 +1247,8 @@ body:has(.cube) {
     color: #fff;
   }
 
-  .btn-download:hover {
-    background: #e4e4e4;
-  }
-
-  .btn-download:hover img {
-    transform: translateY(calc(var(--move) * .6));
+  .btn-download:hover::after {
+    clip-path: circle(130% at calc(100% - 28px) 50%);
   }
 
   .shortcut:hover p,
@@ -1095,7 +1259,16 @@ body:has(.cube) {
   }
 
   .shortcut:hover::after {
-    transform: translateX(var(--move));
+    background-color: #4a4a4a;
+    animation: fly .5s ease-in-out;
+  }
+
+  .shortcut:hover .icons img {
+    animation: var(--grow), hop .4s ease-in-out calc(var(--icon) * 45ms);
+  }
+
+  .back:hover {
+    transform: translateX(calc(var(--move) * -.6));
   }
 
   .choice input:not(:checked) + span:hover,
@@ -1127,8 +1300,8 @@ body:has(.cube) {
 
   .steps li > * {
     display: grid;
-    grid-template-columns: 34px minmax(0, 1fr) 30px;
-    column-gap: 16px;
+    grid-template-columns: 36px minmax(0, 1fr) 30px;
+    column-gap: 14px;
   }
 
   .steps img {
@@ -1177,7 +1350,7 @@ body:has(.cube) {
 
   /* The icons take the whole line, and the arrow goes next to the sentence */
   .shortcut {
-    column-gap: 12px;
+    column-gap: 8px;
   }
 
   .icons {
@@ -1190,11 +1363,13 @@ body:has(.cube) {
   }
 
   .shortcut p {
-    font-size: 15px;
+    font-size: clamp(14px, 4vw, 15px);
   }
 
   .shortcut::after {
     grid-area: 2 / 2;
+    width: 40px;
+    height: 40px;
   }
 }
 
@@ -1208,8 +1383,7 @@ body:has(.cube) {
     gap: 6px;
   }
 
-  .btn-github,
-  .btn-discord {
+  .socials :is(.btn-github, .btn-discord) {
     padding: 0 12px;
   }
 
@@ -1288,8 +1462,14 @@ h1,
   --order: 9;
 }
 
+/* Off the screen nothing plays. The animations start when the item shows up (js/script.js takes the attribute away) */
+[data-offscreen],
+[data-offscreen] * {
+  animation: none !important;
+}
+
 /* --n is the position of the item in the list, starting at zero */
-:is(.row, .shortcut, .steps li) {
+:is(.row, .shortcut, .steps li, .menu li) {
   --n: 0;
   --order: var(--n);
 }
@@ -1298,17 +1478,17 @@ h1,
   --order: calc(var(--n) + 2);
 }
 
-:is(.row, .shortcut, .steps li):nth-child(2) { --n: 1; }
-:is(.row, .shortcut, .steps li):nth-child(3) { --n: 2; }
-:is(.row, .shortcut, .steps li):nth-child(4) { --n: 3; }
-:is(.row, .shortcut, .steps li):nth-child(5) { --n: 4; }
-:is(.row, .shortcut, .steps li):nth-child(6) { --n: 5; }
-:is(.row, .shortcut, .steps li):nth-child(7) { --n: 6; }
-:is(.row, .shortcut, .steps li):nth-child(8) { --n: 7; }
-:is(.row, .shortcut, .steps li):nth-child(9) { --n: 8; }
-:is(.row, .shortcut, .steps li):nth-child(10) { --n: 9; }
-:is(.row, .shortcut, .steps li):nth-child(11) { --n: 10; }
-:is(.row, .shortcut, .steps li):nth-child(12) { --n: 11; }
+:is(.row, .shortcut, .steps li, .menu li):nth-child(2) { --n: 1; }
+:is(.row, .shortcut, .steps li, .menu li):nth-child(3) { --n: 2; }
+:is(.row, .shortcut, .steps li, .menu li):nth-child(4) { --n: 3; }
+:is(.row, .shortcut, .steps li, .menu li):nth-child(5) { --n: 4; }
+:is(.row, .shortcut, .steps li, .menu li):nth-child(6) { --n: 5; }
+:is(.row, .shortcut, .steps li, .menu li):nth-child(7) { --n: 6; }
+:is(.row, .shortcut, .steps li, .menu li):nth-child(8) { --n: 7; }
+:is(.row, .shortcut, .steps li, .menu li):nth-child(9) { --n: 8; }
+:is(.row, .shortcut, .steps li, .menu li):nth-child(10) { --n: 9; }
+:is(.row, .shortcut, .steps li, .menu li):nth-child(11) { --n: 10; }
+:is(.row, .shortcut, .steps li, .menu li):nth-child(12) { --n: 11; }
 
 /* The big cube: each part comes from its own side and they fit together. --x and --y say the side */
 .cube path {
@@ -1372,12 +1552,6 @@ h1,
   }
 }
 
-@keyframes dip {
-  50% {
-    transform: translateY(var(--move));
-  }
-}
-
 /* The arrow leaves at the bottom and comes back at the top */
 @keyframes drop {
   45% {
@@ -1388,6 +1562,78 @@ h1,
   46% {
     opacity: 0;
     transform: translateY(calc(var(--move) * -2.5));
+  }
+}
+
+/* The same, with a long pause before it */
+@keyframes fall {
+  0%, 74% {
+    opacity: 1;
+    transform: none;
+  }
+
+  84% {
+    opacity: 0;
+    transform: translateY(calc(var(--move) * 1.6));
+  }
+
+  85% {
+    opacity: 0;
+    transform: translateY(calc(var(--move) * -1.6));
+  }
+}
+
+@keyframes fly {
+  49% {
+    background-position: calc(50% + var(--move) * 6) 50%;
+  }
+
+  50% {
+    background-position: calc(50% - var(--move) * 6) 50%;
+  }
+}
+
+@keyframes light {
+  from {
+    --spread: var(--light);
+    opacity: 1;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(var(--pop));
+  }
+}
+
+@keyframes hop {
+  45% {
+    transform: translateY(calc(var(--move) * -1.2));
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--move) * -4));
+  }
+}
+
+@keyframes turn {
+  from {
+    transform: rotate(calc(var(--turn) * -10));
+  }
+}
+
+/* A ring leaves the circle and fades */
+@keyframes ring {
+  from {
+    box-shadow: 0 0 0 0 rgb(22 198 12 / .6);
+  }
+
+  to {
+    box-shadow: 0 0 0 var(--ring) rgb(22 198 12 / 0);
   }
 }
 
@@ -1413,15 +1659,24 @@ h1,
     --open: 1;
     --turn: 0deg;
     --pull: 0%;
+    --press: 1;
+    --pop: 1;
+    --ring: 0px;
+    --light: 130px;
   }
 
   .row {
     transition: opacity .3s, visibility .3s;
   }
 
-  .choice::before,
+  .choice,
+  .btn-download::after,
   .row-header::after {
     transition: none;
+  }
+
+  .btn-download .arrow {
+    animation: none;
   }
 
   /* Separate on purpose: a browser that does not know this selector ignores the whole rule */

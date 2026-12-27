@@ -402,7 +402,7 @@ $tarefas = @(
  '\Microsoft\Windows\Maintenance\WinSAT',
  '\Microsoft\Windows\Location\Notifications',
  '\Microsoft\Windows\Location\WindowsActionDialog',
- '\Microsoft\Windows\XblGameSave\XblGameSaveTask',
+ '\Microsoft\XblGameSave\XblGameSaveTask',
  '\Microsoft\Windows\Shell\FamilySafetyMonitor',
  '\Microsoft\Windows\Shell\FamilySafetyRefreshTask',
  '\Microsoft\Windows\Windows Media Sharing\UpdateLibrary'

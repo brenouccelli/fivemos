@@ -46,6 +46,7 @@ show up there: "pronto" = done, "AVISO" = warning.
      downloading the first time you open it.
    - Ninite: out (FiveMExtras already installs everything that it used to install)
 9) Restart: only one, at the very end, after the final screen (item 37). Nothing is cut off halfway.
+   Option 1 of the window that opens afterwards (item 87) restarts once more.
 10) HEAVY CUT (by request):
    - NO Windows Update (not even driver updates; install the NVIDIA driver from its site)
    - NO Microsoft Store and NONE of its apps (Xbox, Photos, Maps, Weather, Skype, Office, etc.).
@@ -581,7 +582,8 @@ show up there: "pronto" = done, "AVISO" = warning.
      open nor show a thumbnail. JPG, PNG, GIF, BMP and TIFF open as usual;
    - Mixed Reality (55 MB): the Windows Mixed Reality headsets;
    - Maps (27 MB): the Maps app no longer existed, and MapsBroker was already off;
-   - telemetry (10 MB): DiagTrack was already off;
+   - telemetry: aitstatic.exe. The two files of DiagTrack went out too until v2, and stay since v3
+     (item 87);
    - printer and modem drivers (about 50 MB): "no printer" had already been chosen (item 14), but
      they had never gone out. The files of Windows belong to TrustedInstaller, and the script only
      used icacls, which does not change that owner: Windows refused and the script went on without
@@ -684,6 +686,55 @@ show up there: "pronto" = done, "AVISO" = warning.
    comes without all of them. Same as items 74 and 77: only loose files go out, without DISM. On a
    real PC, no open program was loading anything from that folder. It counts in the line "GGOS-style
    cuts: N MB less".
+82) Page file by the amount of RAM (by request, after a report of FiveM closing by itself on heavy
+   servers, on a PC with less RAM). Up to v2 it was off on every PC: tweaks.ps1 already decided by
+   the amount of RAM, but memory.reg was imported after it and turned it off again. Now memory.ps1
+   decides: with less than 32 GB it stays on, managed by Windows (the Windows default); with 32 GB
+   or more it is off, as before. Without a page file, all the memory that the programs ask for has
+   to fit in the RAM; when it does not fit, the game closes by itself. The log
+   (C:\Windows\FiveMExtras-log.txt) shows "Memoria virtual: ligada" (on) or "desligada" (off), with
+   the amount of RAM. To switch it by hand: Support\Page file.
+83) useplatformtick back to the Windows default (by request). GGOS turned it on, and it makes
+   Windows keep time with another, slower clock; Microsoft documents it only for debugging. If there
+   is any difference in FPS or input lag, it is very small (not measured).
+84) The task of the Xbox game save (XblGameSaveTask) is off for real (by request): setup.ps1 looked
+   for it in the wrong folder of Task Scheduler, so it had never been turned off.
+85) Windows Update off again on every boot (by request): on a real PC, its service was found back on
+   "Manual" some days after the installation. cleanup.cmd (task "FiveM OS Limpeza") now turns it off
+   every time the PC starts.
+86) "Fivem OS" in the right-click menu of the desktop (by request), with three items:
+   - "Limpar a RAM" (clear the RAM): empties the part of the RAM where Windows keeps files that were
+     already read ("Cached" in Task Manager). Nothing is taken from the open programs. It gives no
+     FPS: Windows already hands that memory over when a game asks for it. It runs through the task
+     "FiveM OS RAM", without an administrator prompt, and no window opens; the result of the last
+     time is in C:\Windows\FiveMApps\ram-log.txt;
+   - "Reiniciar o Explorer" (restart Explorer), for when the taskbar freezes;
+   - "Esvaziar a Lixeira" (empty the Recycle Bin): the command of Windows itself, which asks before
+     it deletes.
+   Nothing stays open in the background because of the menu.
+87) Window for those who play competitively (by request). In many FiveM servers, the staff checks
+   the PC of a player by screen share (the "telagem"), and one of the things they look at is whether
+   some services of Windows are running. Fivem OS comes with them off. On the first login after the
+   installation has ended and the PC has restarted, a window asks what to do:
+   - 1 (recommended): turns on PcaSvc, DPS, DiagTrack, SysMain, DusmSvc, EventLog, WdiServiceHost,
+     WdiSystemHost, bam and Prefetch, the same as in a normal Windows, and restarts the PC once;
+   - 2: leaves everything off, the way the ISO comes.
+   Closed without a choice, nothing changes and it asks again on the next login. After the choice it
+   does not come back; to switch later there is Support\Competitive mode, and the window has a link
+   to the Support page of the site. Log: C:\Windows\FiveMApps\choice-log.txt
+   In FPS and input lag the difference is minimal: the services use a little RAM and some disk in
+   the background (not measured). Each server has its own rules, so the window does not promise a
+   clean check. DiagTrack is the telemetry service of Windows, and option 1 turns it on as well. Its
+   two files (diagtrack.dll and tellib.dll) had gone out in item 74. Now they stay, and if the ISO
+   that is used as the base does not have them (v2 does not), Build-ISO downloads them from the
+   Microsoft site and only accepts the exact files of this Windows (SHA-256). Without internet a
+   NOTE shows up, the ISO comes out all the same, and option 1 turns on the other services.
+88) Video built into an AMD processor, on a PC with an NVIDIA card (by request): no AMD driver has
+   to be installed. Fivem OS never downloads it by itself, and nothing of it is missing for the
+   NVIDIA card. If the AMD driver is installed anyway, msi.ps1 turns off the service "AMD External
+   Events Utility" on every boot, because older versions of the driver keep writing logs to the SSD
+   through it (AMD, PA-365). Only on desktop PCs with an NVIDIA card: with an AMD card the service
+   is needed (FreeSync), and there the fix is to update the driver to 26.12.1 or newer.
 
 
 WHAT WENT IN (Renan Filg v10.5.6 + GGOS 0.9.4 + Memory.7z)
@@ -705,14 +756,14 @@ Renan v10.5.6
     programs
 GGOS 0.9.4
   - autologger.reg (turns off diagnostic logs), telemetry 0
-  - useplatformtick, hidden power options, custom visual effects + dark mode
+  - Hidden power options, custom visual effects + dark mode (useplatformtick went out, item 83)
   - More devices off (Wavetable Synth, Kernel Debug, Legacy device...)
   - Internet icon working (probing), BITS/cdfs/mssmbios/vdrvroot services on manual
 Memory.7z (by choice, without what was already the Windows default, item 55; CFG off came back after
 the test, item 44)
   - DisablePagingExecutive, DisablePageCombining, MoveImages off, CFG off, SEHOP off,
     Spectre/Meltdown off, Prefetch and Superfetch off
-  - NO page file (empty PagingFiles)
+  - NO page file on PCs with 32 GB of RAM or more (item 82)
 
 
 CONFLICTS FOUND AND HOW THEY WERE SOLVED
@@ -758,7 +809,8 @@ WHAT WAS LEFT OUT (and why)
 - JPEGView and "Windows 11" cursors: Renan's .reg files point to files that do NOT come in the
   package (C:\Program Files\JPEGView64_1.3.46 and C:\Windows\Cursors\CursoresAlternativosWindows11).
   Applying them would break the opening of pictures and the cursor.
-- RenanFilgCleaner.exe pinned to the taskbar: the program does not come in the package.
+- RenanFilgCleaner.exe pinned to the taskbar: the program does not come in the package. It is a
+  cleaner of temporary files, and cleanup.cmd already does that on every boot.
 - Renaming mcupdate_GenuineIntel.dll / mcupdate_AuthenticAMD.dll (Renan v10): it stops Windows from
   loading microcode fixes for the processor. On Intel 13th/14th gen that is risky.
 - Turning off "Intel Management Engine", "Microsoft Virtual Drive Enumerator" (without it ISO files
@@ -827,13 +879,30 @@ WHAT WAS LEFT OUT (and why)
     search.
   - Radmin VPN: nothing of it comes in the ISO, and IP Helper already comes turned off in it
     (ram.ps1). The Radmin installer turns IP Helper on again (seen on a real PC).
+- From another optimized Windows 10 ISO, analysed in December 2026 (what is good in it was already
+  here): a command prompt in the place of the accessibility program of the login screen (it opens
+  the PC without a password), UAC off for good, the services of Windows at the lowest priority, the
+  TRIM of the SSD off, no recovery of the video driver after it hangs, and the 0.5 ms timer (since
+  Windows 10 2004, the timer that one program asks for does not reach the others, and FiveM asks for
+  its own).
+- From a ready-made "complete optimization" .bat, analysed in the same month (what helps in it was
+  already here: Game Mode, Game DVR off, priority of the games, visual effects, temporary files):
+  - SystemResponsiveness 0: Microsoft documents that values below 10 count as 20. Here it is 10;
+  - a hidden script that sets the priority of the game every 3 seconds: it uses the processor all
+    the time and looks suspicious in a "telagem". Here a setting of Windows does it when the game
+    opens;
+  - taking the RAM away from every program every 5 minutes: the game has to load it back, and it
+    stutters;
+  - repairing Windows with SFC and DISM: this slim image has no copies of the files to repair from;
+  - emptying the Recycle Bin and Prefetch without asking.
 
 
 WARNING
 -------
-- No page file (Memory.7z, by choice): if FiveM/GTA closes by itself or gives a memory error, turn
-  it on again in: System > About > Advanced system settings > Performance > Advanced > Virtual
-  memory > "Automatically manage paging file size for all drives".
+- No page file on PCs with 32 GB of RAM or more (Memory.7z, by choice; item 82): if FiveM/GTA closes
+  by itself or gives a memory error, turn it on again with Support\Page file, or in: System > About
+  > Advanced system settings > Performance > Advanced > Virtual memory > "Automatically manage
+  paging file size for all drives".
 - Spectre/Meltdown, SEHOP and CFG off (Memory.7z): the PC is less protected against viruses.
 - The scripts are checked by reading (files, syntax and conflicts), not on a real Windows. v2 was
   then tested in a virtual machine and installed on a real PC. Test each new ISO in a virtual

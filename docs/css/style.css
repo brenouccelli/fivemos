@@ -720,7 +720,7 @@ body:has(.cube) {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: var(--button) url(../img/arrow.svg?v=12) center / 20px no-repeat;
+  background: var(--button) url(../img/arrow.svg?v=13) center / 20px no-repeat;
   transition: background-color .2s;
 }
 
@@ -1134,7 +1134,7 @@ body:has(.cube) {
   content: "";
   width: 24px;
   height: 24px;
-  background: url(../img/done.svg?v=12) center / contain no-repeat;
+  background: url(../img/done.svg?v=13) center / contain no-repeat;
   clip-path: inset(0 100% 0 0);
   transition: clip-path .25s .1s;
 }
@@ -1199,6 +1199,10 @@ body:has(.cube) {
 .steps input:checked ~ b,
 .steps input:checked ~ small {
   color: var(--gray);
+}
+
+.steps + .note {
+  margin-top: 24px;
 }
 
 /* ===== Footer ===== */
@@ -1489,6 +1493,8 @@ h1,
 :is(.row, .shortcut, .steps li, .menu li):nth-child(10) { --n: 9; }
 :is(.row, .shortcut, .steps li, .menu li):nth-child(11) { --n: 10; }
 :is(.row, .shortcut, .steps li, .menu li):nth-child(12) { --n: 11; }
+:is(.row, .shortcut, .steps li, .menu li):nth-child(13) { --n: 12; }
+:is(.row, .shortcut, .steps li, .menu li):nth-child(14) { --n: 13; }
 
 /* The big cube: each part comes from its own side and they fit together. --x and --y say the side */
 .cube path {

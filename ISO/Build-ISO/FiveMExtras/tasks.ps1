@@ -4,6 +4,8 @@
 # - the task "FiveM OS Limpeza" (created by extras.cmd) now also runs on battery;
 # - creates the tasks "FiveM OS Inicializacao" (at each login), "FiveM OS Rede" and "FiveM OS USB" (at each boot), all
 #   of them as SYSTEM and hidden; if PowerShell cannot create them, schtasks does, as before;
+# - creates "FiveM OS Escolha", which opens the choice window on the first login after the installation, and "FiveM OS
+#   RAM", which the right-click menu starts (by request);
 # - already runs USB now (as SYSTEM, through the task; extras.cmd waits for the result), startup.ps1 and network.ps1;
 # - if Chrome was not installed (no internet), creates the task "FiveM OS Chrome", which tries again by itself
 #   (chrome.ps1).
@@ -33,6 +35,30 @@ function Criar-Tarefa([string]$nome, [string]$script, [bool]$login, [string]$tex
 Criar-Tarefa 'FiveM OS Inicializacao' 'startup.ps1' $true 'Inicializacao'
 Criar-Tarefa 'FiveM OS Rede' 'network.ps1' $false 'Rede'
 Criar-Tarefa 'FiveM OS USB' 'usb.ps1' $false 'USB'
+
+# Choice window (by request): opens 10 seconds after the login, on the user's screen and already as administrator, to
+# turn the services on without another prompt. It asks nothing before the installation ends, and deletes this task after
+# the choice (choice.ps1).
+$nome = 'FiveM OS Escolha'
+try {
+    $eu = [Security.Principal.WindowsIdentity]::GetCurrent().Name
+    $gat = New-ScheduledTaskTrigger -AtLogOn -User $eu
+    $gat.Delay = 'PT10S'
+    Register-ScheduledTask -TaskName $nome -Action (New-ScheduledTaskAction -Execute "$env:SystemRoot\System32\wscript.exe" -Argument "//B //Nologo $fmApps\quiet.vbs choice") -Trigger $gat -Principal (New-ScheduledTaskPrincipal -UserId $eu -LogonType Interactive -RunLevel Highest) -Settings (New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero)) -Force -ErrorAction Stop | Out-Null
+    "Janela de escolha: tarefa `"$nome`" criada (abre no primeiro login depois da instalacao)"
+} catch { "AVISO: a tarefa `"$nome`" nao foi criada: $($_.Exception.Message)" }
+
+# "Limpar a RAM" of the right-click menu (by request): without a schedule, only the click starts it. Clearing the RAM needs
+# system rights, so the script runs as SYSTEM, and the last line lets any user start this task (and only start it): no
+# administrator prompt on each click.
+$nome = 'FiveM OS RAM'
+try {
+    Register-ScheduledTask -TaskName $nome -Action (New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File $fmApps\clear-ram.ps1") -Principal (New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest) -Settings (New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 1)) -Force -ErrorAction Stop | Out-Null
+    $agenda = New-Object -ComObject Schedule.Service
+    $agenda.Connect()
+    $agenda.GetFolder('\').GetTask($nome).SetSecurityDescriptor('D:(A;;FA;;;BA)(A;;FA;;;SY)(A;;GRGX;;;AU)', 0)
+    "Limpar a RAM: tarefa `"$nome`" criada"
+} catch { "AVISO: a tarefa `"$nome`" nao foi criada: $($_.Exception.Message)" }
 
 # Chrome (by request): if it was not installed now (no internet), the task "FiveM OS Chrome" tries again by itself at
 # each boot and at each login (as SYSTEM, hidden), until it is installed; then it deletes itself. With Chrome installed,

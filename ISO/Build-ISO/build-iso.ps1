@@ -23,6 +23,8 @@
 #      and server drivers and Asian boot fonts. Nothing changes in the installed Windows
 #  13) Handwriting out (by request, after the 1.71 GB ISO; about 7 MB): only the handwriting recognizer and its
 #      personalization, as in GGOS. The touch keyboard and Windows ink stay
+#  14) The two files of the DiagTrack service back (by request, after v2): after the installation, a window asks whether to
+#      turn on the services that a "telagem" checks, and this was the only one without its file. They come from Microsoft
 # The other scripts of the ISO are NOT replaced: only the lines that break 1, 2 and 3 become comments.
 #
 # Use Build-ISO.bat (double-click). It needs ~20 GB free on C:. It uses your "Fivem OS v1.iso" (the Fivem OS with the
@@ -111,7 +113,7 @@ $adkLinks = @(
     'https://go.microsoft.com/fwlink/?linkid=2243390',   # ADK 10.1.25398.1
     'https://go.microsoft.com/fwlink/?linkid=2196127'    # ADK 10.1.22621.1
 )
-function BaixarAdk($url, $arq) {
+function Baixar($url, $arq) {
     try {
         Remove-Item $arq -Force -ErrorAction SilentlyContinue
         # curl.exe comes with Windows 10; if it fails, tries through PowerShell
@@ -122,7 +124,12 @@ function BaixarAdk($url, $arq) {
             $ProgressPreference = 'SilentlyContinue'
             Invoke-WebRequest -Uri $url -OutFile $arq -UseBasicParsing
         }
-        if (-not (Test-Path $arq) -or (Get-Item $arq).Length -lt 100KB) { return $false }
+        return ((Test-Path $arq) -and (Get-Item $arq).Length -ge 100KB)
+    } catch { return $false }
+}
+function BaixarAdk($url, $arq) {
+    if (-not (Baixar $url $arq)) { return $false }
+    try {
         # it has to be a program (starts with MZ) with a signature that checks out
         $fs = [IO.File]::OpenRead($arq); $mz = ($fs.ReadByte() -eq 0x4D) -and ($fs.ReadByte() -eq 0x5A); $fs.Close()
         $ass = "$((Get-AuthenticodeSignature $arq).Status)"
@@ -181,6 +188,31 @@ if (Test-Path $Work) {
 $src = "$Work\iso"; $mount = "$Work\mount"
 New-Item -ItemType Directory -Path $src, $mount | Out-Null
 $total = 0
+
+# ---------- The two files of the DiagTrack service (by request) ----------
+# After the installation, a window asks whether to turn on the services that a "telagem" checks (README.txt, item 87).
+# DiagTrack is the only one of them whose files the cuts deleted, up to v2. They come from the server where Microsoft keeps
+# the files of Windows, in the version of this image (19045.3803, KB5033372), and only go in if the SHA-256 is the right
+# one. An image that still has them keeps its own. Without internet the ISO comes out all the same, without this service.
+$diagtrack = @(
+    @{ Nome = 'diagtrack.dll'; Pasta = '615974D93b8000'; Sha = '7090525a25891f2c5e3f60a7fa53d1a402341edc9fad833fbad516e9c34a4122' }
+    @{ Nome = 'tellib.dll'; Pasta = '3F6F4E7E3c6000'; Sha = 'acaf499ca936a10408230a4bfc0aaf3658758023e49f45af24c5071762ef3952' }
+)
+function VoltarDiagTrack($raiz) {
+    try {
+        $faltam = @($diagtrack | Where-Object { -not (Test-Path -LiteralPath "$raiz\Windows\System32\$($_.Nome)") })
+        foreach ($a in $faltam) {
+            $arq = "$Work\$($a.Nome)"
+            if (Test-Path -LiteralPath $arq) { continue }   # already downloaded and checked, for another edition
+            Write-Host "  Downloading $($a.Nome) from the Microsoft site..."
+            if (-not (Baixar "https://msdl.microsoft.com/download/symbols/$($a.Nome)/$($a.Pasta)/$($a.Nome)" $arq)) { return $false }
+            if ((Get-FileHash -LiteralPath $arq -Algorithm SHA256).Hash -ne $a.Sha) { Remove-Item -LiteralPath $arq -Force; return $false }
+        }
+        # they only go in with both of them here: one without the other is of no use
+        foreach ($a in $faltam) { Copy-Item -LiteralPath "$Work\$($a.Nome)" -Destination "$raiz\Windows\System32\$($a.Nome)" -Force }
+        return $true
+    } catch { return $false }
+}
 
 # ---------- Lines that break each thing (they become comments; the rest of the file stays the same) ----------
 # The Portuguese texts written into the ISO's scripts, from here down, stay as they are on purpose: the ISOs already
@@ -825,8 +857,8 @@ foreach ($e in Get-WindowsImage -ImagePath $wim) {
         # the Maps app no longer exists in this ISO, and MapsBroker was already off
         'Maps' = @('Windows\System32\bingmaps.dll', 'Windows\System32\maprouter.dll', 'Windows\System32\mapgeocoder.dll', 'Windows\System32\Windows.UI.Xaml.Maps.dll',
             'Windows\SysWOW64\bingmaps.dll', 'Windows\SysWOW64\maprouter.dll', 'Windows\SysWOW64\mapgeocoder.dll', 'Windows\SysWOW64\Windows.UI.Xaml.Maps.dll')
-        # telemetry (the DiagTrack service was already off)
-        'telemetry' = @('Windows\System32\diagtrack.dll', 'Windows\System32\tellib.dll', 'Windows\System32\aitstatic.exe')
+        # telemetry: only this program. The two files of the DiagTrack service stay since v3 (right below)
+        'telemetry' = @('Windows\System32\aitstatic.exe')
         # printer and modem: the choice was "no printer" (the Spooler was already off)
         'printer and modem drivers' = @(Get-ChildItem "$mount\Windows\System32\DriverStore\FileRepository" -Directory -ErrorAction SilentlyContinue |
             Where-Object { $_.Name -match '^(prn|ntprint|mdm)' } | ForEach-Object { $_.FullName.Substring($mount.Length + 1) })
@@ -868,6 +900,12 @@ foreach ($e in Get-WindowsImage -ImagePath $wim) {
     Write-Host ('  GGOS-style cuts: {0:N0} MB less inside Windows (before compression)' -f ($menos / 1MB)) -ForegroundColor Green
     if ($sobrou.Count) {
         $avisos += "Windows did not let everything be deleted from: $($sobrou -join ', '). The rest went out and the ISO works the same."
+        Write-Host "  NOTE: $($avisos[-1])" -ForegroundColor Yellow
+    }
+    # DiagTrack: comes off, as always. Its files are there for option 1 of the window that opens after the installation
+    if (VoltarDiagTrack $mount) { Write-Host '  DiagTrack: its two files are in the ISO (the service comes off)' -ForegroundColor Green }
+    else {
+        $avisos += 'could not download the two files of the DiagTrack service from the Microsoft site (it needs internet). The ISO works the same; option 1 of the window after the installation turns on the other services, without this one.'
         Write-Host "  NOTE: $($avisos[-1])" -ForegroundColor Yellow
     }
 

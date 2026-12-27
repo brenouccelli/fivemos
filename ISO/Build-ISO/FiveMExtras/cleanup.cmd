@@ -3,6 +3,7 @@
 :: It is not for FPS: it keeps the disk from filling up with temporary files and error reports over time.
 :: It does NOT delete: logins, cookies, passwords and history of the browsers, NVIDIA's shader cache (deleting it causes
 :: stutter), or the cache of FiveM, Steam and Discord.
+:: It also turns Windows Update, Google Updater and Google Platform Experience Helper off again.
 :: "cleanup.cmd google" (called by chrome.ps1 after it installs Chrome): only the Google part, without deleting
 :: anything.
 if /i "%~1"=="google" goto google
@@ -23,6 +24,11 @@ del /f /s /q "%PROGRAMDATA%\Microsoft\Windows\WER\ReportQueue\*" >nul 2>&1
 del /f /s /q "%SYSTEMROOT%\Minidump\*" >nul 2>&1
 del /f /q "%SYSTEMROOT%\MEMORY.DMP" >nul 2>&1
 del /f /s /q "%SYSTEMROOT%\LiveKernelReports\*.dmp" >nul 2>&1
+:: ------------------------------------------------------------------ Windows Update off (by request)
+:: It is already turned off on the first login, but on a real PC it was found back on "Manual" some days later: turned
+:: off again on every boot.
+sc stop wuauserv >nul 2>&1
+sc config wuauserv start= disabled >nul 2>&1
 
 :google
 :: ------------------------------------------------------------------ Google Updater off (by request)

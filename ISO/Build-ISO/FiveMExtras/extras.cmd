@@ -69,10 +69,11 @@ reg delete "HKLM\Software\Microsoft\Windows\CurrentVersion\Run" /f >nul 2>&1
 reg add "HKCU\Keyboard Layout\Toggle" /v HotKey /t REG_SZ /d 3 /f >nul 2>&1
 
 :: ------------------------------------------------------------------ 4. BCDEdit (Renan v10 + GGOS)
+:: useplatformtick (GGOS) is out (by request): it makes Windows keep time with another, slower clock, and Microsoft
+:: documents it only for debugging. Without the line, Windows uses its own default.
 echo - BCDEdit...
 >"%PROG%" echo 86 BCDEdit...
 bcdedit /set disabledynamictick yes >nul 2>&1
-bcdedit /set useplatformtick yes >nul 2>&1
 bcdedit /set bootmenupolicy Legacy >nul 2>&1
 bcdedit /set lastknowngood yes >nul 2>&1
 bcdedit /timeout 7 >nul 2>&1
@@ -155,9 +156,10 @@ for %%s in (DPS WdiServiceHost WdiSystemHost TrkWks wuauserv) do (
     sc config %%s start= disabled >nul 2>&1 && (echo Servico %%s: desativado>> "%LOG%") || (echo AVISO: o servico %%s nao foi desativado>> "%LOG%")
 )
 sc config StorSvc start= demand >nul 2>&1 && (echo Servico StorSvc: manual>> "%LOG%") || (echo AVISO: o servico StorSvc nao ficou em manual>> "%LOG%")
-:: Page Combining and memory compression off (the "Memory Compression" process goes away; with 32 GB it is not missed).
-:: In a single PowerShell (there used to be 2: each one takes about 3 seconds to open in the VM)
-powershell -NoProfile -Command "Disable-MMAgent -PageCombining; Disable-MMAgent -MemoryCompression" >nul 2>&1
+:: Page Combining and memory compression off (the "Memory Compression" process goes away) and the page file by the
+:: amount of RAM (by request): on, managed by Windows, on PCs with less than 32 GB; off from 32 GB up. In a single
+:: PowerShell (each one takes about 3 seconds to open in the VM).
+powershell -NoProfile -ExecutionPolicy Bypass -File "%X%memory.ps1" >>"%LOG%" 2>&1
 :: Disk write cache on. CacheIsPowerProtected is left out: it stops Windows from flushing the cache to the disk, and a
 :: power failure can corrupt Windows (it changes neither FPS nor input).
 for /f "tokens=*" %%i in ('reg query "HKLM\SYSTEM\CurrentControlSet\Enum\SCSI" 2^>nul ^| findstr "HKEY"') do (
@@ -273,16 +275,17 @@ schtasks /create /tn "FiveM OS Limpeza" /sc onstart /ru SYSTEM /rl highest /tr "
 :: runs on both (tasks.ps1, below).
 :: MSI mode on the video card (less latency, by request): only where the card supports it and it was still off. Runs on
 :: every boot as SYSTEM, because installing or updating the video driver can put the value back. Takes effect on the
-:: next boot.
+:: next boot. The same script turns off the service that the AMD driver installs for the video inside the processor, on
+:: PCs that use an NVIDIA card (by request).
 >"%PROG%" echo 93 MSI mode na placa de video...
 copy /y "%X%msi.ps1" "%SYSTEMROOT%\FiveMApps\msi.ps1" >nul 2>&1
 schtasks /create /tn "FiveM OS MSI" /sc onstart /ru SYSTEM /rl highest /tr "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File %SYSTEMROOT%\FiveMApps\msi.ps1" /f >nul 2>&1
 schtasks /run /tn "FiveM OS MSI" >nul 2>&1
 schtasks /query /tn "FiveM OS MSI" >nul 2>&1 && (echo MSI mode: tarefa "FiveM OS MSI" criada>> "%LOG%") || (echo AVISO: a tarefa "FiveM OS MSI" nao foi criada>> "%LOG%")
-:: The 3 tasks below are created by tasks.ps1, in a single PowerShell (a faster installation, by request: there used to
+:: The 5 tasks below are created by tasks.ps1, in a single PowerShell (a faster installation, by request: there used to
 :: be 6 PowerShells, one after the other, and each one takes about 3 seconds just to open in the VM). It also makes
 :: "FiveM OS Limpeza" run on battery (schtasks creates the task only for when the PC is plugged in). All of them as
-:: SYSTEM and hidden.
+:: SYSTEM and hidden, except the choice window, which has to show up on the user's screen.
 :: - Steam, Discord, Spotify and Rockstar Games Launcher do NOT open by themselves with Windows (by request). Checked at
 ::   each login (task "FiveM OS Inicializacao"). They still open normally when you click them. Already marked now.
 :: - Network (by request; same as LEET): Nagle off on every interface and power saving of the wired network card off
@@ -301,15 +304,41 @@ schtasks /query /tn "FiveM OS MSI" >nul 2>&1 && (echo MSI mode: tarefa "FiveM OS
 copy /y "%X%startup.ps1" "%SYSTEMROOT%\FiveMApps\startup.ps1" >nul 2>&1
 copy /y "%X%network.ps1" "%SYSTEMROOT%\FiveMApps\network.ps1" >nul 2>&1
 copy /y "%X%usb.ps1" "%SYSTEMROOT%\FiveMApps\usb.ps1" >nul 2>&1
+:: - Choice window (by request; task "FiveM OS Escolha"): on the first login after the final restart, asks whether to
+::   turn the services that a "telagem" checks back on. choice.ps1 is the window; quiet.vbs opens it without a black
+::   window flashing.
+:: - "Limpar a RAM" of the right-click menu (by request; task "FiveM OS RAM", without a schedule): clear-ram.ps1.
+copy /y "%X%choice.ps1" "%SYSTEMROOT%\FiveMApps\choice.ps1" >nul 2>&1
+copy /y "%X%clear-ram.ps1" "%SYSTEMROOT%\FiveMApps\clear-ram.ps1" >nul 2>&1
+copy /y "%X%quiet.vbs" "%SYSTEMROOT%\FiveMApps\quiet.vbs" >nul 2>&1
 powershell -NoProfile -ExecutionPolicy Bypass -File "%X%tasks.ps1" >>"%LOG%" 2>&1
 :: USB runs as SYSTEM through the task: waits up to 60 s to put the result in this log
 for /l %%i in (1,1,60) do if not exist "%SYSTEMROOT%\FiveMApps\usb-resumo.txt" ping -n 2 127.0.0.1 >nul
 ping -n 2 127.0.0.1 >nul
 if exist "%SYSTEMROOT%\FiveMApps\usb-resumo.txt" (type "%SYSTEMROOT%\FiveMApps\usb-resumo.txt">> "%LOG%") else (echo AVISO: o USB sem economia de energia nao terminou a tempo, o proximo boot faz de novo>> "%LOG%")
 
-:: ------------------------------------------------------------------ 8c. Taskbar, wallpaper and background apps
+:: ------------------------------------------------------------------ 8c. Taskbar, wallpaper, desktop menu and
+:: background apps
 echo - Barra de tarefas, papel de parede e apps em segundo plano...
 >"%PROG%" echo 94 Barra de tarefas, papel de parede e segundo plano...
+:: Right-click menu of the desktop (by request): a single entry, "Fivem OS", with three items. The RAM one starts the
+:: task "FiveM OS RAM" (no administrator prompt); the Recycle Bin one is Windows' own command, which asks before it
+:: deletes and stays gray with the bin empty.
+set "MENU=HKLM\SOFTWARE\Classes\DesktopBackground\Shell\FivemOS"
+set "QUIETO=%SYSTEMROOT%\System32\wscript.exe //B //Nologo %SYSTEMROOT%\FiveMApps\quiet.vbs"
+reg add "%MENU%" /v MUIVerb /t REG_SZ /d "Fivem OS" /f >nul 2>&1
+reg add "%MENU%" /v SubCommands /t REG_SZ /d "" /f >nul 2>&1
+reg add "%MENU%\shell\01ram" /v MUIVerb /t REG_SZ /d "Limpar a RAM" /f >nul 2>&1
+reg add "%MENU%\shell\01ram" /v Icon /t REG_SZ /d "%SYSTEMROOT%\System32\Taskmgr.exe,0" /f >nul 2>&1
+reg add "%MENU%\shell\01ram\command" /ve /t REG_SZ /d "%QUIETO% ram" /f >nul 2>&1
+reg add "%MENU%\shell\02explorer" /v MUIVerb /t REG_SZ /d "Reiniciar o Explorer" /f >nul 2>&1
+reg add "%MENU%\shell\02explorer" /v Icon /t REG_SZ /d "%SYSTEMROOT%\explorer.exe,0" /f >nul 2>&1
+reg add "%MENU%\shell\02explorer\command" /ve /t REG_SZ /d "%QUIETO% explorer" /f >nul 2>&1
+reg add "%MENU%\shell\03bin" /v MUIVerb /t REG_SZ /d "Esvaziar a Lixeira" /f >nul 2>&1
+reg add "%MENU%\shell\03bin" /v Icon /t REG_SZ /d "%SYSTEMROOT%\System32\imageres.dll,-54" /f >nul 2>&1
+reg add "%MENU%\shell\03bin" /v CommandStateHandler /t REG_SZ /d "{c9298eef-69dd-4cdd-b153-bdbc38486781}" /f >nul 2>&1
+reg add "%MENU%\shell\03bin\command" /v DelegateExecute /t REG_SZ /d "{48527bb3-e8de-450b-8910-8c4099cb8624}" /f >nul 2>&1
+reg query "%MENU%\shell\03bin\command" /v DelegateExecute >nul 2>&1 && (echo Menu do botao direito: criado>> "%LOG%") || (echo AVISO: o menu do botao direito nao foi criado>> "%LOG%")
 :: "Meet Now" button hidden
 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer" /v HideSCAMeetNow /t REG_DWORD /d 1 /f >nul 2>&1
 reg add "HKLM\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer" /v HideSCAMeetNow /t REG_DWORD /d 1 /f >nul 2>&1

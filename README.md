@@ -71,7 +71,7 @@ FiveM, Rockstar Games Launcher, Steam, Discord, Chrome and Spotify Lite are down
 ## Installation
 
 > [!WARNING]
-> - <picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/page-file.png"><img src="images/icons/light/page-file.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Page file disabled.** If the game closes due to lack of memory, enable it in *Advanced system settings › Performance › Advanced › Virtual memory*.
+> - <picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/page-file.png"><img src="images/icons/light/page-file.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Page file disabled.** On PCs with less than 32 GB of RAM, enable it with the [Page file](Support/Page%20file) folder to prevent the game from closing by itself.
 > - <picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/protections.png"><img src="images/icons/light/protections.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Protections disabled:** Spectre/Meltdown, SEHOP and CFG. Download mods and programs only from trusted sources.
 > - <picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/net.png"><img src="images/icons/light/net.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **.NET Framework 3.5 not included.** Required only by older programs.
 
@@ -79,12 +79,23 @@ FiveM, Rockstar Games Launcher, Steam, Discord, Chrome and Spotify Lite are down
 2. <picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/usb.png"><img src="images/icons/light/usb.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Write it to a USB drive.** Use Rufus, with the Windows options unchecked, or Ventoy.
 3. <picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/install.png"><img src="images/icons/light/install.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Perform a clean install.** Boot the PC from the USB drive. The current Windows cannot be upgraded.
 4. <picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/login.png"><img src="images/icons/light/login.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Complete the first login.** With internet access, wait for the bar to reach 100%. The restart is automatic. This window is in Portuguese.
-5. <picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/video.png"><img src="images/icons/light/video.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Install the video driver.** Available on the NVIDIA, AMD or Intel website.
+5. <picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/video.png"><img src="images/icons/light/video.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Install the video driver.** Available on the NVIDIA, AMD or Intel website. For AMD, see [the steps below](#amd-graphics-cards).
+
+## AMD graphics cards
+
+If the game closes by itself or freezes, follow the steps in order:
+
+1. <picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/page-file.png"><img src="images/icons/light/page-file.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Enable the page file.** With less than 32 GB of RAM, run `Enable page file.bat`, in the [Page file](Support/Page%20file) folder, and restart the PC.
+2. <picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/video.png"><img src="images/icons/light/video.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Update the driver.** Install the latest version (26.12.1 or later), from the [AMD website](https://www.amd.com/en/support/download/drivers.html). Earlier versions have known issues on Windows 10.
+3. <picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/install.png"><img src="images/icons/light/install.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Choose the Minimal install.** In the installer, open *Additional Options* and select *Minimal*. It does not include screen recording or overclocking.
+4. <picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/overlay-off.png"><img src="images/icons/light/overlay-off.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Disable overlays and mods.** In the AMD software, turn off *In-Game Overlay* in *Settings › Preferences*. In FiveM, remove ReShade and graphics mods.
+
+To reduce input lag, try *Radeon Anti-Lag* in the AMD software. It helps only when the graphics card is at its limit.
 
 ## Repository structure
 
 <table>
-  <tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/support.png"><img src="images/icons/light/support.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; <a href="Support"><code>Support</code></a><br><code>.bat</code> files to enable or disable Bluetooth, Wi-Fi, the printer, notifications, UAC and other Windows features</td></tr>
+  <tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/support.png"><img src="images/icons/light/support.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; <a href="Support"><code>Support</code></a><br><code>.bat</code> files to enable or disable the page file, Bluetooth, Wi-Fi, the printer, notifications, UAC and other Windows features</td></tr>
   <tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/site.png"><img src="images/icons/light/site.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; <a href="docs"><code>docs</code></a><br>Download site. Renaming this folder takes the site offline</td></tr>
   <tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/images.png"><img src="images/icons/light/images.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; <a href="images"><code>images</code></a><br>Images used on this page</td></tr>
   <tr><th align="left"><a href="ISO">ISO</a></th></tr>

@@ -16,10 +16,12 @@ To revert, run the other file of the same folder.
 | :-- | :-- | :-- |
 | [Anticheat](Anticheat) | CFG, SEHOP and ASLR, required by some anticheats, such as the one in Valorant | No |
 | [Bluetooth](Bluetooth) | Bluetooth headphones, controllers, keyboards and mice | Yes |
+| [Competitive mode](Competitive%20mode) | Prefetch and the Windows services that FiveM servers usually check during a screen-share inspection | No |
 | [Exclusive fullscreen](Exclusive%20fullscreen) | FiveM and GTA&nbsp;V without FSO. When disabled, switching with Alt+Tab is faster | Yes |
 | [HDD and SSD](HDD%20and%20SSD) | SysMain and Prefetch. Recommended when Windows is installed on a hard drive | No |
 | [Lanman Workstation](Lanman%20Workstation) | Access to shared folders on the local network | Yes |
 | [Notifications](Notifications) | On-screen notifications and the Action Center | No |
+| [Page file](Page%20file) | Extra memory on the disk, used when the RAM is full. Recommended for PCs with less than 32 GB of RAM | No |
 | [Printer](Printer) | Printing services | No |
 | [Shell Hardware Detection](Shell%20Hardware%20Detection) | AutoPlay, the window displayed when a USB drive is connected | No |
 | [Troubleshooting](Troubleshooting) | Windows diagnostics and the Troubleshoot page, in Settings | No |
@@ -29,6 +31,8 @@ To revert, run the other file of the same folder.
 
 ## Important notes
 
+- **Page file:** on PCs with less than 32 GB of RAM, the game may close by itself on heavy servers when the page file is disabled.
+- **Competitive mode:** it changes PcaSvc, DPS, DiagTrack, SysMain, DusmSvc, BAM and Prefetch, some of which are also used by HDD mode and Troubleshooting. The last file run applies. Fivem OS v2 does not include DiagTrack, which stays disabled.
 - **Printer:** the ISO does not include the Windows printer drivers. After enabling it, install the full driver, available on the manufacturer’s website. Some models may not be compatible.
 - **Anticheat:** DEP remains enabled in both files, as FACEIT requires it.
 - **UAC:** when disabled, any program can obtain administrator access without warning.

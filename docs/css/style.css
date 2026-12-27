@@ -734,7 +734,7 @@ body:has(.cube) {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: var(--button) url(../img/arrow.svg?v=16) center / 20px no-repeat;
+  background: var(--button) url(../img/arrow.svg?v=17) center / 20px no-repeat;
   transition: background-color .2s;
 }
 
@@ -1054,6 +1054,15 @@ body:has(.cube) {
   font-weight: 600;
 }
 
+/* The installation video */
+.tutorial {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  background: var(--dark-gray);
+}
+
 .steps-header {
   display: flex;
   flex-wrap: wrap;
@@ -1148,7 +1157,7 @@ body:has(.cube) {
   content: "";
   width: 24px;
   height: 24px;
-  background: url(../img/done.svg?v=16) center / contain no-repeat;
+  background: url(../img/done.svg?v=17) center / contain no-repeat;
   clip-path: inset(0 100% 0 0);
   transition: clip-path .25s .1s;
 }

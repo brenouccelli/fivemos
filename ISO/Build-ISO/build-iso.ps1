@@ -28,8 +28,8 @@
 # The other scripts of the ISO are NOT replaced: only the lines that break 1, 2 and 3 become comments.
 #
 # Use Build-ISO.bat (double-click). It needs ~20 GB free on C:. It uses your "Fivem OS v1.iso" (the Fivem OS with the
-# lowest version, counting v1.1, v1.2...) and makes the next free whole version next to it (Fivem OS v2.iso; with v2
-# already there, v3), without deleting any. Without any Fivem OS, it uses, as before, the fivem-final-nova-N.iso with
+# lowest version, counting v1.1, v1.2...) and makes the next free whole version next to it (Fivem OS v4.iso; with v4
+# already there, v5), without deleting any. Without any Fivem OS, it uses, as before, the fivem-final-nova-N.iso with
 # the lowest number, from -3 on, and makes the next fivem-final-nova.
 # The Windows image is compressed again at the end: the new ISO ends up the size of the original.
 # If Oscdimg (Windows ADK) is missing, it downloads and installs it by itself from the Microsoft site (without winget).
@@ -65,7 +65,7 @@ if (-not $Iso) {
 }
 $Iso = (Resolve-Path $Iso).Path
 # the input ISO is never deleted: makes the next free whole version in its folder, with the same name (by request: v2
-# comes out with all the updates). Fivem OS v1.iso (or v1.1) -> Fivem OS v2.iso; with v2 already there, v3.
+# comes out with all the updates). Fivem OS v1.iso, v2 or v3 -> Fivem OS v4.iso; with v4 already there, v5.
 # A fivem-final-nova-12.iso -> fivem-final-nova-13.iso
 if (-not $Saida) {
     $pastaIso = Split-Path $Iso
@@ -74,7 +74,8 @@ if (-not $Saida) {
         foreach ($f in @(Get-ChildItem -LiteralPath $pastaIso -Filter 'fivem*.iso' -File -ErrorAction SilentlyContinue)) {
             if ($f.Name -match '^fivem\s*os\s*v(\d+)(?:\.(\d+))?\.iso$' -and [int]$Matches[1] -gt $maior) { $maior = [int]$Matches[1] }
         }
-        $Saida = Join-Path $pastaIso "$prefixo$($maior + 1).iso"
+        # never less than v4, which is what this Build-ISO makes: with v3 in another folder, the new ISO came out as "v3" too
+        $Saida = Join-Path $pastaIso "$prefixo$([Math]::Max($maior + 1, 4)).iso"
     } else {
         $maior = 3
         foreach ($f in @(Get-ChildItem "$pastaIso\fivem-final-nova*.iso" -File -ErrorAction SilentlyContinue)) {

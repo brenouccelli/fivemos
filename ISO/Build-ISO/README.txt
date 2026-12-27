@@ -2,8 +2,8 @@ FIVEM OS - WHAT BUILD-ISO PUTS INTO THE ISO
 ===========================================
 
 How to use: leave your "Fivem OS v1.iso" in this folder (or in Downloads) and double-click
-Build-ISO.bat. It makes the next whole version next to it: "Fivem OS v2.iso" (with v2 already there,
-v3, and so on; item 71). v1 is now the 1.71 GB ISO, renamed: the old v1 has to leave the folder or
+Build-ISO.bat. It makes the new version next to it: "Fivem OS v4.iso" (with v4 already there, v5,
+and so on; item 71). v1 is now the 1.71 GB ISO, renamed: the old v1 has to leave the folder or
 get another name first (for example "Fivem OS v1 old.iso"). If it finds more than one Fivem OS, it
 uses the one with the lowest version (the result is the same, and a new ISO with a problem does not
 become the base).

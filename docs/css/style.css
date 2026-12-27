@@ -486,6 +486,16 @@ a {
   animation: fall 3.6s ease-in-out 1.2s infinite;
 }
 
+/* Download turned off for now (download page): gray, still and without the link. To turn it on again, put the href back */
+.btn-download.disabled {
+  opacity: .35;
+  pointer-events: none;
+}
+
+.btn-download.disabled .arrow {
+  animation: none;
+}
+
 /* Clicked a download: the arrow drops a few times (the class comes from js/script.js) */
 .btn-download.downloading .arrow {
   animation: drop .7s ease-in-out 3;
@@ -720,7 +730,7 @@ body:has(.cube) {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: var(--button) url(../img/arrow.svg?v=14) center / 20px no-repeat;
+  background: var(--button) url(../img/arrow.svg?v=15) center / 20px no-repeat;
   transition: background-color .2s;
 }
 
@@ -1134,7 +1144,7 @@ body:has(.cube) {
   content: "";
   width: 24px;
   height: 24px;
-  background: url(../img/done.svg?v=14) center / contain no-repeat;
+  background: url(../img/done.svg?v=15) center / contain no-repeat;
   clip-path: inset(0 100% 0 0);
   transition: clip-path .25s .1s;
 }

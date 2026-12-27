@@ -1,5 +1,5 @@
 @echo off
-:: For Windows on an SSD: SysMain and Prefetch off, as Fivem OS comes
+:: SysMain and Prefetch off, only for Windows on an SSD. Fivem OS comes with them on since v4
 title Fivem OS - Disable HDD mode
 set "BAT=%~f0"
 fltmc >nul 2>&1 || (

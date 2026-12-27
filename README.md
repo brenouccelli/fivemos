@@ -2,12 +2,12 @@
   <picture><source media="(prefers-color-scheme: dark)" srcset="images/fivem-os-cube.png"><img src="images/fivem-os-cube.png" width="96" height="96" alt=""></picture>
 </p>
 
-<h1 align="center">Fivem OS v2</h1>
+<h1 align="center">Fivem OS v4</h1>
 
 <p align="center">Windows 10 optimized for FiveM</p>
 
 <p align="center">
-  <a href="https://drive.usercontent.google.com/download?id=1QyG7N09rCfxk2quC27ntBedss-LpHtwv&amp;export=download&amp;confirm=t"><img src="images/download.png" width="84" height="60" alt="Download"></a>
+  <a href="https://drive.usercontent.google.com/download?id=1I3Vkp-dEAEKrYmGG7_65PwRHHmMM5pel&amp;export=download&amp;confirm=t"><img src="images/download.png" width="84" height="60" alt="Download"></a>
 </p>
 
 <p align="center">
@@ -46,12 +46,22 @@ On the first login, the setup window installs the programs, applies the tweaks a
   <tr>
     <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/power.png"><img src="images/icons/light/power.png" width="32" height="32" alt=""></picture><br>promax power plan</td>
     <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/fullscreen.png"><img src="images/icons/light/fullscreen.png" width="32" height="32" alt=""></picture><br>FSO disabled in FiveM and GTA&nbsp;V</td>
-    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/priority.png"><img src="images/icons/light/priority.png" width="32" height="32" alt=""></picture><br>High priority for GTA&nbsp;V</td>
+    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/priority.png"><img src="images/icons/light/priority.png" width="32" height="32" alt=""></picture><br>High priority for FiveM, GTA&nbsp;V and other games</td>
   </tr>
   <tr>
     <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/usb.png"><img src="images/icons/light/usb.png" width="32" height="32" alt=""></picture><br>Network and USB power saving disabled</td>
     <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/telemetry.png"><img src="images/icons/light/telemetry.png" width="32" height="32" alt=""></picture><br>Telemetry disabled</td>
     <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/services.png"><img src="images/icons/light/services.png" width="32" height="32" alt=""></picture><br>Windows services reduced</td>
+  </tr>
+  <tr>
+    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/timer.png"><img src="images/icons/light/timer.png" width="32" height="32" alt=""></picture><br>0.5 ms Windows timer</td>
+    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/graphics.png"><img src="images/icons/light/graphics.png" width="32" height="32" alt=""></picture><br>FiveM and GTA&nbsp;V in the High performance list</td>
+    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/memory.png"><img src="images/icons/light/memory.png" width="32" height="32" alt=""></picture><br>SysMain and Prefetch enabled</td>
+  </tr>
+  <tr>
+    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/page-file.png"><img src="images/icons/light/page-file.png" width="32" height="32" alt=""></picture><br>Page file based on the RAM</td>
+    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/competitive.png"><img src="images/icons/light/competitive.png" width="32" height="32" alt=""></picture><br>Competitive mode, offered after the installation</td>
+    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/right-click.png"><img src="images/icons/light/right-click.png" width="32" height="32" alt=""></picture><br>Right-click menu to clear the RAM and restart Explorer</td>
   </tr>
   <tr><th colspan="3" align="left">Not included</th></tr>
   <tr>
@@ -71,21 +81,21 @@ FiveM, Rockstar Games Launcher, Steam, Discord, Chrome and Spotify Lite are down
 ## Installation
 
 > [!WARNING]
-> - <picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/page-file.png"><img src="images/icons/light/page-file.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Page file disabled.** On PCs with less than 32 GB of RAM, enable it with the [Page file](Support/Page%20file) folder to prevent the game from closing by itself.
+> - <picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/page-file.png"><img src="images/icons/light/page-file.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Page file based on the RAM:** enabled on PCs with less than 32 GB and disabled on the others. To change it, use the [Page file](Support/Page%20file) folder.
 > - <picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/protections.png"><img src="images/icons/light/protections.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Protections disabled:** Spectre/Meltdown, SEHOP and CFG. Download mods and programs only from trusted sources.
 > - <picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/net.png"><img src="images/icons/light/net.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **.NET Framework 3.5 not included.** Required only by older programs.
 
-1. [<picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/download.png"><img src="images/icons/light/download.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Download the ISO.**](https://drive.usercontent.google.com/download?id=1QyG7N09rCfxk2quC27ntBedss-LpHtwv&export=download&confirm=t) The file is 1.5 GB.
+1. [<picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/download.png"><img src="images/icons/light/download.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Download the ISO.**](https://drive.usercontent.google.com/download?id=1I3Vkp-dEAEKrYmGG7_65PwRHHmMM5pel&export=download&confirm=t) The file is 1.5 GB.
 2. <picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/usb.png"><img src="images/icons/light/usb.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Write it to a USB drive.** Use Rufus, with the Windows options unchecked, or Ventoy.
 3. <picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/install.png"><img src="images/icons/light/install.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Perform a clean install.** Boot the PC from the USB drive. The current Windows cannot be upgraded.
-4. <picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/login.png"><img src="images/icons/light/login.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Complete the first login.** With internet access, wait for the bar to reach 100%. The restart is automatic. This window is in Portuguese.
+4. <picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/login.png"><img src="images/icons/light/login.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Complete the first login.** With internet access, wait for the bar to reach 100%. After the automatic restart, choose whether to enable [competitive mode](Support/Competitive%20mode). Both windows are in Portuguese.
 5. <picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/video.png"><img src="images/icons/light/video.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Install the video driver.** Available on the NVIDIA, AMD or Intel website. For AMD, see [the steps below](#amd-graphics-cards).
 
 ## AMD graphics cards
 
 If the game closes by itself or freezes, follow the steps in order:
 
-1. <picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/page-file.png"><img src="images/icons/light/page-file.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Enable the page file.** With less than 32 GB of RAM, run `Enable page file.bat`, in the [Page file](Support/Page%20file) folder, and restart the PC.
+1. <picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/page-file.png"><img src="images/icons/light/page-file.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Check the page file.** With less than 32 GB of RAM, it already comes enabled. If it was disabled, run `Enable page file.bat`, in the [Page file](Support/Page%20file) folder, and restart the PC.
 2. <picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/video.png"><img src="images/icons/light/video.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Update the driver.** Install the latest version (26.12.1 or later), from the [AMD website](https://www.amd.com/en/support/download/drivers.html). Earlier versions have known issues on Windows 10.
 3. <picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/install.png"><img src="images/icons/light/install.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Choose the Minimal install.** In the installer, open *Additional Options* and select *Minimal*. It does not include screen recording or overclocking.
 4. <picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/overlay-off.png"><img src="images/icons/light/overlay-off.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Disable overlays and mods.** In the AMD software, turn off *In-Game Overlay* in *Settings › Preferences*. In FiveM, remove ReShade and graphics mods.
@@ -109,7 +119,7 @@ To reduce input lag, try *Radeon Anti-Lag* in the AMD software. It helps only wh
   <tr><td><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/task-manager.png"><img src="images/icons/light/task-manager.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; <a href="Fixes-and-tests/Test%20Task%20Manager.bat"><code>Test Task Manager.bat</code></a><br>Finds the cause of the error displayed when Task Manager is closed</td></tr>
 </table>
 
-To build a new ISO, place `Fivem OS v2.iso` in the `ISO/Build-ISO` folder or in Downloads, run `Build-ISO.bat` and accept the administrator prompt. `Fivem OS v3.iso` is created in the same location. About 20 GB of free space is required on `C:`.
+To build a new ISO, place `Fivem OS v4.iso` in the `ISO/Build-ISO` folder or in Downloads, run `Build-ISO.bat` and accept the administrator prompt. `Fivem OS v5.iso` is created in the same location. About 20 GB of free space is required on `C:`.
 
 ## Developers
 

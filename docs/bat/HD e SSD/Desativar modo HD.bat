@@ -1,5 +1,5 @@
 @echo off
-:: Para quem tem o Windows num SSD: SysMain e Prefetch desligados, como a Fivem OS vem
+:: SysMain e Prefetch desligados, so para quem tem o Windows num SSD. O Fivem OS vem com eles ligados desde a v4
 title Fivem OS - Desativar modo HD
 set "BAT=%~f0"
 fltmc >nul 2>&1 || (

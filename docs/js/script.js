@@ -2,7 +2,7 @@
 const language = document.documentElement.lang;
 
 // ===== Scrolling =====
-// The shortcuts and the steps that were off screen come in again when they show up.
+// The setup window, the shortcuts and the steps that were off screen come in again when they show up.
 const entrance = new IntersectionObserver((entries) => {
   for (const { target: item, isIntersecting: onScreen } of entries) {
     if (!onScreen) {
@@ -18,7 +18,7 @@ const entrance = new IntersectionObserver((entries) => {
   }
 }, { rootMargin: '0px 0px 60px' });
 
-for (const item of document.querySelectorAll('.shortcut, .steps li')) entrance.observe(item);
+for (const item of document.querySelectorAll('.window, .shortcut, .steps li')) entrance.observe(item);
 
 // ===== Home page: setup window =====
 // Plays the first login of Fivem OS by itself. The bar can also be dragged or moved with the arrow keys.
@@ -167,12 +167,17 @@ if (setupWindow) {
     wait(3000);
   });
 
-  // The window opens empty and goes up to 24%, "Downloading FiveM..."
+  // The window opens empty. When it shows up on the screen, it goes to 24%, "Downloading FiveM...", and carries on by itself
   draw(0, '');
-  wait(600, () => {
-    goTo(24, true);
-    wait(2200);
-  });
+  new IntersectionObserver((entries, observer) => {
+    if (!entries.at(-1).isIntersecting) return;
+    observer.disconnect();
+    if (timer) return; // the person already moved the bar
+    wait(600, () => {
+      goTo(24, true);
+      wait(2200);
+    });
+  }, { threshold: .5 }).observe(setupWindow);
 }
 
 // ===== Download page: checking the steps =====

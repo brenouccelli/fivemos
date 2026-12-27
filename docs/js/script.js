@@ -43,6 +43,123 @@ const entrance = new IntersectionObserver((entries) => {
 
 for (const item of document.querySelectorAll('.window, .shortcut, .steps li')) entrance.observe(item);
 
+// ===== Home page: the cube =====
+// Turns a little towards the mouse, or with a finger dragging it, and goes back to its place by itself.
+// It is a real 3D box, drawn again at each angle. With both angles at zero it is exactly the drawing in the HTML.
+const cube = document.querySelector('.cube');
+
+if (cube) {
+  const faces = cube.querySelectorAll('path'); // left, right, top
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const tilt = Math.asin(84 / 147); // how much the logo is seen from above
+  const radius = 147;
+  const upright = 1 / Math.cos(tilt); // from a height in the drawing to a height in the box
+
+  // Corners of each face: [corner of the box, in quarters of a turn, and distance from the top edge]. Left is 0, front 1, right 2
+  const gap = 10.5 / 147;
+  const shapes = [
+    [[0, 24], [1 - gap, 24], [1 - gap, 238], [0, 238]],
+    [[2, 24], [2, 114], [1 + gap, 114], [1 + gap, 24]],
+    [[3, 0], [2, 0], [1, 0], [0, 0]],
+  ];
+  const corners = [[-1, 0], [0, 1], [1, 0], [0, -1]];
+
+  // The gray of the two sides changes with the angle, as if there was a lamp in front of the cube
+  const grays = ['#cube-left', '#cube-right'].map((id) => [...cube.querySelectorAll(id + ' stop')].map((stop) => (
+    { stop, value: parseInt(stop.getAttribute('stop-color').slice(1, 3), 16) }
+  )));
+
+  const turn = { now: 0, speed: 0, target: 0 }; // to the sides
+  const lean = { now: 0, speed: 0, target: 0 }; // up and down
+  let frame = 0;
+  let last = 0;
+  let finger = null;
+
+  function draw() {
+    const sin = Math.sin(turn.now);
+    const cos = Math.cos(turn.now);
+    const above = Math.sin(tilt + lean.now);
+    const front = Math.cos(tilt + lean.now);
+
+    shapes.forEach((shape, i) => {
+      const points = shape.map(([place, down]) => {
+        const [x1, z1] = corners[Math.floor(place)];
+        const [x2, z2] = corners[Math.ceil(place)];
+        const part = place % 1;
+        const x = radius * (x1 + (x2 - x1) * part);
+        const z = radius * (z1 + (z2 - z1) * part);
+        const height = (down - 119) * upright;
+        return (256 + x * cos + z * sin).toFixed(2) + ' ' + (259 + (z * cos - x * sin) * above + height * front).toFixed(2);
+      });
+      faces[i].setAttribute('d', 'M' + points.join('L') + 'z');
+    });
+
+    [1 + .35 * sin, 1 - .45 * sin].forEach((light, i) => {
+      for (const { stop, value } of grays[i]) {
+        const gray = Math.min(255, Math.round(value * light));
+        stop.setAttribute('stop-color', `rgb(${gray}, ${gray}, ${gray})`);
+      }
+    });
+  }
+
+  // A soft spring. The small fixed steps make it equal on 60 and 120 Hz screens
+  function step(now) {
+    let time = Math.min(50, now - last);
+    last = now;
+    for (; time > 0; time -= 4) {
+      const seconds = Math.min(4, time) / 1000;
+      for (const angle of [turn, lean]) {
+        angle.speed += ((angle.target - angle.now) * 90 - angle.speed * 15) * seconds;
+        angle.now += angle.speed * seconds;
+      }
+    }
+    const resting = [turn, lean].every((a) => Math.abs(a.target - a.now) < .0005 && Math.abs(a.speed) < .0005);
+    if (resting) for (const angle of [turn, lean]) Object.assign(angle, { now: angle.target, speed: 0 });
+    draw();
+    frame = resting ? 0 : requestAnimationFrame(step);
+  }
+
+  // The further it goes, the heavier it gets: never past 32 degrees to the sides and 14 up or down
+  function aim(x, y) {
+    turn.target = calm.matches ? 0 : .56 * Math.tanh(x);
+    lean.target = calm.matches ? 0 : .24 * Math.tanh(y);
+    if (frame || (turn.target === turn.now && lean.target === lean.now)) return;
+    last = performance.now();
+    frame = requestAnimationFrame(step);
+  }
+
+  // Mouse: anywhere on the page
+  addEventListener('pointermove', (event) => {
+    if (event.pointerType !== 'mouse') return;
+    const area = cube.getBoundingClientRect();
+    if (area.bottom < 0) return; // scrolled past the cube
+    aim((event.clientX - area.left - area.width / 2) / 500, (event.clientY - area.top - area.height / 2) / 400);
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', (event) => {
+    if (event.pointerType === 'mouse') aim(0, 0);
+  });
+
+  // Finger: dragging the cube to the side. Up and down still scrolls the page (touch-action, in the CSS)
+  cube.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'mouse' || finger) return;
+    finger = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    cube.setPointerCapture(event.pointerId);
+  });
+  cube.addEventListener('pointermove', (event) => {
+    if (finger?.id !== event.pointerId) return;
+    aim((event.clientX - finger.x) / 130, (event.clientY - finger.y) / 130);
+  });
+  for (const end of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    cube.addEventListener(end, (event) => {
+      if (finger?.id !== event.pointerId) return;
+      finger = null;
+      aim(0, 0);
+    });
+  }
+
+  calm.addEventListener('change', () => aim(0, 0));
+}
+
 // ===== Home page: setup window =====
 // Plays the first login of Fivem OS by itself. The bar can also be dragged or moved with the arrow keys.
 const setupWindow = document.querySelector('.window');

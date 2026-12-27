@@ -534,6 +534,10 @@ a {
   justify-self: center;
   height: var(--cube);
   overflow: visible;
+  /* A finger to the side turns the cube (js/script.js); up and down still scrolls the page */
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 body:has(.cube) {
@@ -730,7 +734,7 @@ body:has(.cube) {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: var(--button) url(../img/arrow.svg?v=15) center / 20px no-repeat;
+  background: var(--button) url(../img/arrow.svg?v=16) center / 20px no-repeat;
   transition: background-color .2s;
 }
 
@@ -1144,7 +1148,7 @@ body:has(.cube) {
   content: "";
   width: 24px;
   height: 24px;
-  background: url(../img/done.svg?v=15) center / contain no-repeat;
+  background: url(../img/done.svg?v=16) center / contain no-repeat;
   clip-path: inset(0 100% 0 0);
   transition: clip-path .25s .1s;
 }

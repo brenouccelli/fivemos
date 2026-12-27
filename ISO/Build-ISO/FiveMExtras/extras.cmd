@@ -307,7 +307,8 @@ copy /y "%X%usb.ps1" "%SYSTEMROOT%\FiveMApps\usb.ps1" >nul 2>&1
 :: - Choice window (by request; task "FiveM OS Escolha"): on the first login after the final restart, asks whether to
 ::   turn the services that a "telagem" checks back on. choice.ps1 is the window; quiet.vbs opens it without a black
 ::   window flashing.
-:: - "Limpar a RAM" of the right-click menu (by request; task "FiveM OS RAM", without a schedule): clear-ram.ps1.
+:: - Right-click menu (by request): "Limpar a RAM" (task "FiveM OS RAM": clear-ram.ps1) and "Deletar arquivos
+::   temporarios" (task "FiveM OS Temp": cleanup.cmd temp). Both without a schedule: only the click starts them.
 copy /y "%X%choice.ps1" "%SYSTEMROOT%\FiveMApps\choice.ps1" >nul 2>&1
 copy /y "%X%clear-ram.ps1" "%SYSTEMROOT%\FiveMApps\clear-ram.ps1" >nul 2>&1
 copy /y "%X%quiet.vbs" "%SYSTEMROOT%\FiveMApps\quiet.vbs" >nul 2>&1
@@ -321,9 +322,10 @@ if exist "%SYSTEMROOT%\FiveMApps\usb-resumo.txt" (type "%SYSTEMROOT%\FiveMApps\u
 :: background apps
 echo - Barra de tarefas, papel de parede e apps em segundo plano...
 >"%PROG%" echo 94 Barra de tarefas, papel de parede e segundo plano...
-:: Right-click menu of the desktop (by request): a single entry, "Fivem OS", with three items. The RAM one starts the
-:: task "FiveM OS RAM" (no administrator prompt); the Recycle Bin one is Windows' own command, which asks before it
-:: deletes and stays gray with the bin empty.
+:: Right-click menu of the desktop (by request): a single entry, "Fivem OS", with three items. The first two start the
+:: tasks "FiveM OS RAM" and "FiveM OS Temp" (no administrator prompt); the Recycle Bin one is Windows' own command, which
+:: asks before it deletes and stays gray with the bin empty. The name of the second one has an accent: tasks.ps1 has
+:: already written it.
 set "MENU=HKLM\SOFTWARE\Classes\DesktopBackground\Shell\FivemOS"
 set "QUIETO=%SYSTEMROOT%\System32\wscript.exe //B //Nologo %SYSTEMROOT%\FiveMApps\quiet.vbs"
 reg add "%MENU%" /v MUIVerb /t REG_SZ /d "Fivem OS" /f >nul 2>&1
@@ -331,9 +333,8 @@ reg add "%MENU%" /v SubCommands /t REG_SZ /d "" /f >nul 2>&1
 reg add "%MENU%\shell\01ram" /v MUIVerb /t REG_SZ /d "Limpar a RAM" /f >nul 2>&1
 reg add "%MENU%\shell\01ram" /v Icon /t REG_SZ /d "%SYSTEMROOT%\System32\Taskmgr.exe,0" /f >nul 2>&1
 reg add "%MENU%\shell\01ram\command" /ve /t REG_SZ /d "%QUIETO% ram" /f >nul 2>&1
-reg add "%MENU%\shell\02explorer" /v MUIVerb /t REG_SZ /d "Reiniciar o Explorer" /f >nul 2>&1
-reg add "%MENU%\shell\02explorer" /v Icon /t REG_SZ /d "%SYSTEMROOT%\explorer.exe,0" /f >nul 2>&1
-reg add "%MENU%\shell\02explorer\command" /ve /t REG_SZ /d "%QUIETO% explorer" /f >nul 2>&1
+reg add "%MENU%\shell\02temp" /v Icon /t REG_SZ /d "%SYSTEMROOT%\System32\cleanmgr.exe,0" /f >nul 2>&1
+reg add "%MENU%\shell\02temp\command" /ve /t REG_SZ /d "%QUIETO% temp" /f >nul 2>&1
 reg add "%MENU%\shell\03bin" /v MUIVerb /t REG_SZ /d "Esvaziar a Lixeira" /f >nul 2>&1
 reg add "%MENU%\shell\03bin" /v Icon /t REG_SZ /d "%SYSTEMROOT%\System32\imageres.dll,-54" /f >nul 2>&1
 reg add "%MENU%\shell\03bin" /v CommandStateHandler /t REG_SZ /d "{c9298eef-69dd-4cdd-b153-bdbc38486781}" /f >nul 2>&1

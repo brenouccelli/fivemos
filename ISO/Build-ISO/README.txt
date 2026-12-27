@@ -708,7 +708,10 @@ show up there: "pronto" = done, "AVISO" = warning.
      FPS: Windows already hands that memory over when a game asks for it. It runs through the task
      "FiveM OS RAM", without an administrator prompt, and no window opens; the result of the last
      time is in C:\Windows\FiveMApps\ram-log.txt;
-   - "Reiniciar o Explorer" (restart Explorer), for when the taskbar freezes;
+   - "Deletar arquivos temporarios" (delete temporary files): deletes, at once, the same things that
+     item 13 deletes by itself every time the PC turns on. What an open program is using stays. It
+     runs through the task "FiveM OS Temp", without an administrator prompt, and no window opens. It
+     took the place of "Reiniciar o Explorer" (restart Explorer), also by request;
    - "Esvaziar a Lixeira" (empty the Recycle Bin): the command of Windows itself, which asks before
      it deletes.
    Nothing stays open in the background because of the menu.

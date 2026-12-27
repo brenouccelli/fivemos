@@ -882,9 +882,9 @@ WHAT WAS LEFT OUT (and why)
 - From another optimized Windows 10 ISO, analysed in December 2026 (what is good in it was already
   here): a command prompt in the place of the accessibility program of the login screen (it opens
   the PC without a password), UAC off for good, the services of Windows at the lowest priority, the
-  TRIM of the SSD off, no recovery of the video driver after it hangs, and the 0.5 ms timer (since
-  Windows 10 2004, the timer that one program asks for does not reach the others, and FiveM asks for
-  its own).
+  TRIM of the SSD off, no recovery of the video driver after it hangs, and the 0.5 ms timer (FiveM
+  already asks Windows for a 1 ms timer by itself; 0.5 ms only makes some of its waits up to half
+  a millisecond shorter, and it needs a program open all the time).
 - From a ready-made "complete optimization" .bat, analysed in the same month (what helps in it was
   already here: Game Mode, Game DVR off, priority of the games, visual effects, temporary files):
   - SystemResponsiveness 0: Microsoft documents that values below 10 count as 20. Here it is 10;

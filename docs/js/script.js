@@ -190,8 +190,8 @@ if (steps) {
   const bar = document.getElementById('steps-bar');
   const download = document.getElementById('iso-link');
   const words = {
-    'pt-BR': { of: ' de ', done: 'Pronto, bom jogo!' },
-    en: { of: ' of ', done: 'Done, have fun!' },
+    'pt-BR': { of: ' de ', done: 'Concluída' },
+    en: { of: ' of ', done: 'Completed' },
   }[language];
 
   try {

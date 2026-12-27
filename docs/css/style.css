@@ -624,9 +624,9 @@ body:has(.cube) {
   text-wrap: balance;
 }
 
-/* ===== Choice buttons (programs and tweaks) ===== */
+/* ===== Choice buttons (programs) ===== */
 .choice {
-  --options: 2;
+  --options: 3;
   --chosen: 0;
   display: inline-grid;
   grid-auto-flow: column;
@@ -635,10 +635,6 @@ body:has(.cube) {
   max-width: 100%;
   margin-bottom: 24px;
   background: var(--dark-gray);
-}
-
-.choice:has(label:nth-child(3)) {
-  --options: 3;
 }
 
 .choice:has(label:nth-child(2) :checked) {
@@ -733,12 +729,18 @@ body:has(.cube) {
   padding: 10px 0;
   font-size: 16px;
   line-height: 1.35;
+  text-wrap: balance;
+}
+
+/* Without a value, the name takes its place */
+.row-header:not(:has(.value)) {
+  grid-template-columns: 26px minmax(min-content, 1fr) 20px;
 }
 
 /* The plus sign: two strokes. When the item is open, it turns into an X */
 .row-header::after {
   content: "";
-  grid-column: 4;
+  grid-column: -2;
   height: 20px;
   background:
     linear-gradient(currentColor 0 0) center / 14px 2px no-repeat,
@@ -763,6 +765,21 @@ body:has(.cube) {
   max-width: 38em;
   padding: 0 36px 20px 42px;
   color: var(--text);
+}
+
+/* First line of an open item: where the program comes from, or the value in each Windows */
+.row .info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  padding-bottom: 6px;
+  color: var(--gray);
+  font-size: 14px;
+}
+
+.info b {
+  color: var(--green);
+  font-weight: 600;
 }
 
 /* The download buttons of each Support item */
@@ -801,40 +818,6 @@ body:has(.cube) {
   grid-template-rows: 0fr;
   visibility: hidden;
   opacity: 0;
-}
-
-/* Tweaks: both values sit in the same place, and only one shows. They swap from top to bottom */
-.value:has(.fivem) {
-  display: grid;
-}
-
-.normal,
-.fivem {
-  grid-area: 1 / 1;
-  transition: opacity .25s, transform .25s, visibility .25s;
-  transition-delay: calc(var(--n) * 50ms);
-}
-
-.fivem {
-  color: var(--green);
-  font-weight: 600;
-}
-
-.normal,
-.page:has(#show-normal:checked) .fivem {
-  visibility: hidden;
-  opacity: 0;
-  transform: translateY(calc(var(--rise) * .5));
-}
-
-.page:has(#show-normal:checked) .fivem {
-  transform: translateY(calc(var(--rise) * -.5));
-}
-
-.page:has(#show-normal:checked) .normal {
-  visibility: visible;
-  opacity: 1;
-  transform: none;
 }
 
 /* Open and close by sliding, in the browsers that already know how to do it */
@@ -983,7 +966,7 @@ body:has(.cube) {
   content: "";
   width: 24px;
   height: 24px;
-  background: url(../img/done.svg?v=10) center / contain no-repeat;
+  background: url(../img/done.svg?v=11) center / contain no-repeat;
   clip-path: inset(0 100% 0 0);
   transition: clip-path .25s .1s;
 }

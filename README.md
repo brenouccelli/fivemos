@@ -122,6 +122,8 @@ To reduce input lag, try *Radeon Anti-Lag* in the AMD software. It helps only wh
 
 To build a new ISO, place `Fivem OS v4.iso` in the `ISO/Build-ISO` folder or in Downloads, run `Build-ISO.bat` and accept the administrator prompt. `Fivem OS v5.iso` is created in the same location. About 20 GB of free space is required on `C:`.
 
+To build the same ISO with Windows fully in Brazilian Portuguese, also place the original Windows 10 ISO in Portuguese (made with Microsoft's Media Creation Tool, build 19045.3803) and run `Build-ISO-Portuguese.bat`. It creates `Fivem OS v4 PT-BR.iso` and needs about 30 GB of free space. **Not tested yet**: try it in a virtual machine first.
+
 ## Developers
 
 **Ousado**, **Brenkz** and **QTA**

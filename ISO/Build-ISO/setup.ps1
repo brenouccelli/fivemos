@@ -695,7 +695,10 @@ if (Test-Path $x) {
 Progresso 97 'Tirando o Remote Desktop Connection...'
 $rdc = "$env:SystemRoot\System32\mstsc.exe"
 $naLista = { @(foreach ($u in 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall') {
-    Get-ChildItem $u -ErrorAction SilentlyContinue | Where-Object { (Get-ItemProperty $_.PSPath -ErrorAction SilentlyContinue).DisplayName -eq 'Remote Desktop Connection' } }).Count }
+    Get-ChildItem $u -ErrorAction SilentlyContinue | Where-Object {
+        # in Portuguese it has another name, but the same key (mstsc-...)
+        $dn = (Get-ItemProperty $_.PSPath -ErrorAction SilentlyContinue).DisplayName
+        $dn -eq 'Remote Desktop Connection' -or ($dn -and $_.PSChildName -like 'mstsc-*') } }).Count }
 if (-not (Test-Path $rdc)) { Write-Host 'Remote Desktop Connection: ja nao estava no Windows' }
 elseif (-not (& $naLista)) { Write-Host 'Remote Desktop Connection: nao aparece em Apps & features (nada para tirar)' }
 else {

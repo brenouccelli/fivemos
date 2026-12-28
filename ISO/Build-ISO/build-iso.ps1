@@ -34,9 +34,31 @@
 # The Windows image is compressed again at the end: the new ISO ends up the size of the original.
 # If Oscdimg (Windows ADK) is missing, it downloads and installs it by itself from the Microsoft site (without winget).
 # The ADK stays only on this PC, to make the ISO: nothing of it goes into the ISO.
-param([string]$Iso = "", [string]$Work = "C:\FivemOS_build", [string]$Saida = "")
+#
+# The same ISO, with the whole Windows in Brazilian Portuguese: Build-ISO-Portuguese.bat (it runs this script with
+# -Portugues). It starts from the original ISO of Microsoft in Portuguese (-IsoOriginal) and takes the scripts from the
+# highest "Fivem OS vN.iso", from v4 on. What only it does is in portuguese.ps1. Makes "Fivem OS v4 PT-BR.iso".
+param([string]$Iso = "", [string]$Work = "C:\FivemOS_build", [string]$Saida = "", [switch]$Portugues, [string]$IsoOriginal = "")
 $ErrorActionPreference = 'Stop'
 
+if ($Portugues) {
+    if (-not (Test-Path "$PSScriptRoot\portuguese.ps1")) { Write-Host 'portuguese.ps1 is missing next to this script.' -ForegroundColor Red; exit 1 }
+    . "$PSScriptRoot\portuguese.ps1"
+    Write-Host 'Looking for the two ISOs (Fivem OS v4 and the original one in Portuguese)...'
+    $isos = @(TodasAsIsos)
+    if (-not $Iso) { $Iso = AcharFivemOs $isos }
+    if (-not $Iso) { Write-Host 'Could not find "Fivem OS v4.iso". Put it in the same folder as this script (or in Downloads) and run it again.' -ForegroundColor Red; exit 1 }
+    if (-not $IsoOriginal) { $IsoOriginal = AcharOriginal $isos }
+    if (-not $IsoOriginal) { Write-Host 'Could not find the original Windows 10 ISO in Portuguese (the one of the Media Creation Tool, about 4.7 GB). Put it in the same folder as this script (or in Downloads) and run it again.' -ForegroundColor Red; exit 1 }
+    $IsoOriginal = (Resolve-Path $IsoOriginal).Path
+    Write-Host "Original ISO in Portuguese: $IsoOriginal"
+    if (-not $Saida) {
+        # "v4 PT-BR" is not taken as a base by Build-ISO.bat. It never writes over one that exists
+        $nome = [IO.Path]::GetFileNameWithoutExtension($Iso) + ' PT-BR'
+        $Saida = Join-Path (Split-Path (Resolve-Path $Iso).Path) "$nome.iso"
+        for ($n = 2; Test-Path -LiteralPath $Saida; $n++) { $Saida = Join-Path (Split-Path (Resolve-Path $Iso).Path) "$nome ($n).iso" }
+    }
+}
 if (-not $Iso) {
     # Base: the Fivem OS with the lowest version (now the 1.71 GB ISO, renamed to "Fivem OS v1.iso": v2 comes out). It
     # also counts vN.M (v1.1, v1.2...). Without any Fivem OS, the fivem-final-nova-N.iso with the lowest number, from -3
@@ -280,10 +302,13 @@ function DesfazerPrivacidade($raiz) {
 # ---------- 1) Extract the ISO ----------
 Write-Host "`n[1/4] Extracting the ISO..." -ForegroundColor Cyan
 $rotulo = 'FIVEM'
+# in Portuguese, the ISO that is extracted is the original one; from Fivem OS only its loose files come, right below
+$isoFivem = $Iso
+if ($Portugues) { $Iso = $IsoOriginal }
 try {
     $img = Mount-DiskImage -ImagePath $Iso -PassThru
     $vol = $img | Get-Volume
-    if ($vol.FileSystemLabel) { $rotulo = $vol.FileSystemLabel }
+    if ($vol.FileSystemLabel -and -not $Portugues) { $rotulo = $vol.FileSystemLabel }
     robocopy "$($vol.DriveLetter):\" $src /E /NFL /NDL /NJH /NJS | Out-Null
 } catch { Write-Host "  Windows did not mount the ISO ($($_.Exception.Message)). Trying with 7-Zip..." -ForegroundColor Yellow }
 try { Dismount-DiskImage -ImagePath $Iso | Out-Null } catch { }
@@ -300,6 +325,10 @@ if (-not (Test-Path "$src\sources\install.*")) {
     exit 1
 }
 attrib -r "$src\*.*" /s /d | Out-Null
+if ($Portugues) {
+    CopiarDoFivemOs $isoFivem $src
+    Write-Host "  Scripts and answers of the installation: from $(Split-Path $isoFivem -Leaf), now in Portuguese" -ForegroundColor Green
+}
 
 # ---------- 2) Loose scripts in the ISO (e.g. sources\$OEM$) ----------
 Write-Host "[2/4] Scripts in the files of the ISO..." -ForegroundColor Cyan
@@ -552,7 +581,8 @@ $wim = "$src\sources\install.wim"; $esd = "$src\sources\install.esd"
 $eraEsd = -not (Test-Path $wim) -and (Test-Path $esd)   # at the end it goes back to .esd, so that the ISO does not get bigger
 if ($eraEsd) {
     Write-Host "  install.esd found: converting to .wim (takes a while)..." -ForegroundColor Cyan
-    foreach ($i in (Get-WindowsImage -ImagePath $esd).ImageIndex) {
+    # in Portuguese: only the Pro edition of the original ISO, like the English Fivem OS
+    foreach ($i in $(if ($Portugues) { AcharPro $esd } else { (Get-WindowsImage -ImagePath $esd).ImageIndex })) {
         dism /Export-Image /SourceImageFile:$esd /SourceIndex:$i /DestinationImageFile:$wim /Compress:max /CheckIntegrity | Out-Null
         if ($LASTEXITCODE -ne 0) { throw "Failed to convert install.esd (index $i)" }
     }
@@ -589,6 +619,7 @@ foreach ($e in Get-WindowsImage -ImagePath $wim) {
     Write-Host "[3/4] Edition $($e.ImageIndex): $($e.ImageName)" -ForegroundColor Cyan
     dism /Mount-Image /ImageFile:$wim /Index:$($e.ImageIndex) /MountDir:$mount | Out-Null
     if ($LASTEXITCODE -ne 0) { throw "Failed to mount edition $($e.ImageIndex)" }
+    if ($Portugues) { PrimeiroCorte $mount }
     foreach ($d in "$mount\Windows\Setup\Scripts", "$mount\Windows\WindowsUltraLite") {
         if (Test-Path $d) { DesfazerPrivacidade $d; $total += Neutralizar $d }
     }
@@ -637,6 +668,7 @@ foreach ($e in Get-WindowsImage -ImagePath $wim) {
 
     # Microsoft Store apps: all of them go out. Snip & Sketch (screenshots) and the libraries it uses stay.
     $manter = 'VCLibs|UI\.Xaml|NET\.Native|ScreenSketch'
+    if ($Portugues) { $manter = 'VCLibs' }   # v4 has only this one
     $apps = try { @(Get-AppxProvisionedPackage -Path $mount) } catch { @() }
     foreach ($ap in $apps) {
         if ($ap.DisplayName -notmatch $manter) {
@@ -655,6 +687,11 @@ foreach ($e in Get-WindowsImage -ImagePath $wim) {
     reg load HKLM\ISO_DEF "$mount\Users\Default\NTUSER.DAT"         | Out-Null
     try {
         $D = 'HKLM\ISO_DEF'; $cv = "$D\Software\Microsoft\Windows\CurrentVersion"
+        # In Portuguese: first what the English base already had
+        if ($Portugues) {
+            $fora = @(RegistroDaBase)
+            if ($fora.Count) { $avisos += "part of the registry of v4 was not saved in the ISO: $($fora -join ', ')"; Write-Host "  NOTE: $($avisos[-1])" -ForegroundColor Yellow }
+        }
         # 1) Start menu and search (same as the fix)
         RegX 'delete "HKLM\ISO_SW\Policies\Microsoft\Windows\AppPrivacy" /v LetAppsRunInBackground /f'
         # Background apps: main switch OFF (by request). The Start search has its own switch
@@ -872,6 +909,14 @@ foreach ($e in Get-WindowsImage -ImagePath $wim) {
     foreach ($t in @(Get-ChildItem "$mount\Windows\System32\Tasks" -Force -File -Filter 'MicrosoftEdgeUpdate*' -ErrorAction SilentlyContinue)) { Apagar $t.FullName }
     dism /Image:$mount /Cleanup-Image /StartComponentCleanup /ResetBase | Out-Null
     if ($LASTEXITCODE -ne 0) { Write-Host '  NOTE: the cleanup of WinSxS did not run (the rest goes on)' -ForegroundColor Yellow }
+    if ($Portugues) {
+        PararSePendente $mount
+        $difer = @(ConferirPortugues $mount)
+        if ($difer.Count) { foreach ($x in $difer) { $avisos += "different from v4: $x"; Write-Host "  NOTE: $($avisos[-1])" -ForegroundColor Yellow } }
+        else { Write-Host '  Checked: the same parts, features and apps as v4' -ForegroundColor Green }
+        $x = EsvaziarWinSxS $mount
+        if ($x) { $avisos += $x; Write-Host "  NOTE: $x" -ForegroundColor Yellow }
+    }
 
     # 8b) Cuts in the style of GGOS (by request). Only loose files, after the cleanup of WinSxS: no Windows package or
     #     feature goes out, so nothing stays pending for the installation (the "corrupted installation file" came from

@@ -34,7 +34,7 @@ sc config wuauserv start= disabled >nul 2>&1
 :: ------------------------------------------------------------------ Google Updater off (by request)
 :: Same as unchecking it in Autoruns: the Google Updater services set to "Disabled" and its tasks disabled. Chrome stops
 :: updating itself. Checked on every boot because installing or updating Chrome turns everything on again.
-for /f "tokens=2" %%s in ('sc query state^= all ^| findstr /i /c:"SERVICE_NAME: GoogleUpdater" /c:"SERVICE_NAME: gupdate"') do (
+for /f "tokens=5 delims=\" %%s in ('reg query "HKLM\SYSTEM\CurrentControlSet\Services" 2^>nul ^| findstr /i /c:"\\Services\\GoogleUpdater" /c:"\\Services\\gupdate"') do (
     sc stop "%%s" >nul 2>&1
     sc config "%%s" start= disabled >nul 2>&1
 )

@@ -18,6 +18,11 @@ have). The ADK stays only on this PC, to make the ISO: nothing of it goes into t
 uninstall it afterwards in Settings > Apps.
 If Windows cannot open the ISO, it opens it with 7-Zip.
 
+THE SAME ISO IN PORTUGUESE: Build-ISO-Portuguese.bat makes "Fivem OS v4 PT-BR.iso", with the whole
+Windows in Brazilian Portuguese (item 93). It needs two ISOs in this folder or in Downloads:
+"Fivem OS v4.iso" and the original Windows 10 ISO in Portuguese (Brazil), made with Microsoft's
+Media Creation Tool (any name, about 4.7 GB, build 19045.3803). About 30 GB free on C:.
+
 About the language: the window of the first login and its logs are still in Portuguese, and so are
 the names of the scheduled tasks. The texts quoted from the logs are written here exactly as they
 show up there: "pronto" = done, "AVISO" = warning.
@@ -779,6 +784,22 @@ show up there: "pronto" = done, "AVISO" = warning.
    Zone Zero. It helps when the processor is at its limit with other programs open (weaker PCs);
    otherwise it changes almost nothing. If Discord stutters while the game is heavy, look at this
    one. In the log: "FiveM: prioridade alta" and "Outros jogos: prioridade alta", or an AVISO.
+93) The whole ISO in Brazilian Portuguese (by request): Build-ISO-Portuguese.bat. It starts from the
+  original ISO of Microsoft in Portuguese, because the English one cannot change its language without
+  mixing old files. The build is the same (19045.3803); with another one it stops.
+  - The first slimming, which the English ISO had before Build-ISO existed, is done again from lists
+    taken by comparing the original English ISO with v4: 18 parts of Windows, 9 features, all the
+    Store apps, the folders of WinSxS that only updates use and 83 registry values. After it, the
+    same steps as always. The lists are in portuguese.ps1.
+  - From "Fivem OS v4.iso" come the scripts and the answers of the installation, now with the
+    installer and Windows in Portuguese.
+  - Scripts that depended on English work in both languages now: the devices that go off (item 72
+    and before) have their names in Portuguese (devices-pt.ps1), and so do Google Updater and
+    Remote Desktop Connection.
+  - At the end it compares the image with v4 and shows a yellow NOTE for each difference. If some
+    removal stays pending, it stops, because that ISO would not install.
+  - The voice of Windows stays the one of v4 (Zira, in English): /tts reads with it.
+  - Not tested in a real Windows yet: test it in a virtual machine first.
 
 
 WHAT WENT IN (Renan Filg v10.5.6 + GGOS 0.9.4 + Memory.7z)
@@ -896,11 +917,8 @@ WHAT WAS LEFT OUT (and why)
   identify the PC), AllJoyn (the "Add a device" of Bluetooth loads it) and, in the installed
   Windows, the server, RAID and Hyper-V drivers (small, and some PCs use RAID; in the installer, the
   network and server ones went out in item 78).
-- All of Windows in Portuguese: the language pack of this version is from 2020 (19041). To be
-  complete, the 2023 update that the ISO has (19045.3803) would have to be applied again after it,
-  and this slim image does not accept that. Several screens and Snip & Sketch (screenshots) would
-  stay in English. The request was to add it only if it ended up the same as the original Windows in
-  Portuguese, so it did not go in.
+- All of Windows in Portuguese through the language pack: the one of this version is from 2020
+  (19041). It is done another way now, from the original ISO in Portuguese (item 93).
 - From the GGOS, LEET and Renan ISOs (compared with windowscleandms), left out:
   - DEP (nx AlwaysOff) and all the memory protections of Windows turned off: it gives no FPS, leaves
     the PC open to viruses, and some anti-cheats (Vanguard, from Valorant, for example) require DEP

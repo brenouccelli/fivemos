@@ -162,6 +162,8 @@ echo - Dispositivos...
 for %%d in ("High precision event timer" "System Timer" "Programmable Interrupt Controller" "System CMOS/real time clock" "PCI Encryption/Decryption Controller" "AMD PSP" "AMD SMBus" "Intel SMBus" "SM Bus Controller" "PCI standard RAM Controller" "PCI Memory Controller" "PCI Simple Communications Controller" "PCI Data Acquisition and Signal Processing Controller" "Communications Port (COM1)" "Fax" "Base System Device" "Legacy device" "Microsoft GS Wavetable Synth" "Microsoft Kernel Debug Network Adapter" "Numeric data processor" "System Speaker") do (
     "%X%DevManView.exe" /disable %%d >nul 2>&1
 )
+:: In a Windows in Portuguese, the same devices have other names (devices-pt.ps1)
+reg query "HKLM\SYSTEM\CurrentControlSet\Control\Nls\Language" /v InstallLanguage 2>nul | findstr /e /c:"0416" >nul && powershell -NoProfile -ExecutionPolicy Bypass -File "%X%devices-pt.ps1" >>"%LOG%" 2>&1
 :: More services turned off (as little RAM as possible, by request). DPS, WdiServiceHost, WdiSystemHost, TrkWks and
 :: wuauserv were already in Build-ISO's list, but they did not stay off: the registry key of the first 4 does not let
 :: the Administrator write to it, and Windows turns wuauserv back on during the installation (on a real PC: DPS and
@@ -216,7 +218,7 @@ powershell -NoProfile -Command "Disable-NetAdapterBinding -Name '*' -ComponentID
 :: Google Updater off (by request; same as unchecking it in Autoruns): its services set to "Disabled" and its tasks
 :: disabled. Chrome stops updating itself. The task "FiveM OS Limpeza" checks again on every boot, because installing or
 :: updating Chrome turns everything on again (with another name in each version).
-for /f "tokens=2" %%s in ('sc query state^= all ^| findstr /i /c:"SERVICE_NAME: GoogleUpdater" /c:"SERVICE_NAME: gupdate"') do (
+for /f "tokens=5 delims=\" %%s in ('reg query "HKLM\SYSTEM\CurrentControlSet\Services" 2^>nul ^| findstr /i /c:"\\Services\\GoogleUpdater" /c:"\\Services\\gupdate"') do (
     sc stop "%%s" >nul 2>&1
     sc config "%%s" start= disabled >nul 2>&1
     echo Google Updater: servico %%s desativado>> "%LOG%"
@@ -415,8 +417,11 @@ reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Accent" /v Acce
 :: ------------------------------------------------------------------ 10. Cleanup and restart
 echo - Limpando...
 >"%PROG%" echo 96 Limpando...
-takeown /F "%SYSTEMDRIVE%\Windows.old" /A /R /D Y >nul 2>&1
-icacls "%SYSTEMDRIVE%\Windows.old" /grant Administrators:F /T >nul 2>&1
+if exist "%SYSTEMDRIVE%\Windows.old" (
+    rem the "yes" of takeown is Y in English and S in Portuguese
+    takeown /F "%SYSTEMDRIVE%\Windows.old" /A /R /D Y >nul 2>&1 || takeown /F "%SYSTEMDRIVE%\Windows.old" /A /R /D S >nul 2>&1
+    icacls "%SYSTEMDRIVE%\Windows.old" /grant *S-1-5-32-544:F /T >nul 2>&1
+)
 rd /s /q "%SYSTEMDRIVE%\Windows.old" >nul 2>&1
 echo - Esperando instaladores terminarem...
 >"%PROG%" echo 96 Esperando os instaladores terminarem...

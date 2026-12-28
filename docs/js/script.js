@@ -354,3 +354,22 @@ if (steps) {
   steps.addEventListener('change', update);
   update();
 }
+
+// ===== Download page: boot menu key =====
+// Each brand has its keys (data-keys) and how to press them (data-how) in the HTML
+const bootKeys = document.getElementById('boot-keys');
+
+if (bootKeys) {
+  const how = document.getElementById('boot-how');
+  const show = (brand) => {
+    bootKeys.replaceChildren(...brand.dataset.keys.split(' ').map((name) => {
+      const key = document.createElement('kbd');
+      key.textContent = name;
+      return key;
+    }));
+    how.textContent = brand.dataset.how;
+  };
+  for (const brand of document.querySelectorAll('[name="brand"]')) {
+    brand.addEventListener('change', () => show(brand));
+  }
+}

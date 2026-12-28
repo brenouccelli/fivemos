@@ -734,7 +734,7 @@ body:has(.cube) {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: var(--button) url(../img/arrow.svg?v=18) center / 20px no-repeat;
+  background: var(--button) url(../img/arrow.svg?v=19) center / 20px no-repeat;
   transition: background-color .2s;
 }
 
@@ -1054,6 +1054,100 @@ body:has(.cube) {
   font-weight: 600;
 }
 
+/* Boot menu key: the brands on one side, the key on the other */
+.boot {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 28px clamp(28px, 5vw, 72px);
+  align-items: center;
+  margin-block: 28px 32px;
+}
+
+.brands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.brands + .brands {
+  margin-top: 28px;
+}
+
+.brands legend {
+  margin-bottom: 12px;
+  padding: 0;
+  color: var(--gray);
+  font-size: 14px;
+}
+
+.btn-brand {
+  cursor: pointer;
+}
+
+.btn-brand input {
+  position: absolute;
+  opacity: 0;
+}
+
+.btn-brand span {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 99px;
+  background: var(--button);
+  color: var(--white);
+  font-size: 15px;
+  font-weight: 500;
+  transition: background-color .2s, color .2s;
+}
+
+.btn-brand input:checked + span {
+  background: #fff;
+  color: var(--background);
+}
+
+.btn-brand input:focus-visible + span {
+  outline: 3px solid var(--yellow);
+  outline-offset: 3px;
+}
+
+/* The height is kept, so that the page does not move when the text changes */
+.boot-key {
+  min-height: 210px;
+  color: var(--text);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.keys {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.keys kbd {
+  display: grid;
+  place-items: center;
+  min-width: 104px;
+  height: 92px;
+  padding: 0 18px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 7px 0 #8d8d8d;
+  color: var(--background);
+  font: 600 38px Archivo, Inter, sans-serif;
+  animation: key .45s ease-out;
+}
+
+.keys kbd + kbd {
+  animation-delay: .3s;
+}
+
 /* The installation video */
 .tutorial {
   display: block;
@@ -1157,7 +1251,7 @@ body:has(.cube) {
   content: "";
   width: 24px;
   height: 24px;
-  background: url(../img/done.svg?v=18) center / contain no-repeat;
+  background: url(../img/done.svg?v=19) center / contain no-repeat;
   clip-path: inset(0 100% 0 0);
   transition: clip-path .25s .1s;
 }
@@ -1298,6 +1392,10 @@ body:has(.cube) {
     transform: translateX(calc(var(--move) * -.6));
   }
 
+  .btn-brand input:not(:checked) + span:hover {
+    background-color: #4a4a4a;
+  }
+
   .choice input:not(:checked) + span:hover,
   .steps label:hover input:not(:checked) + .box {
     background-color: #2c2c2c;
@@ -1307,6 +1405,10 @@ body:has(.cube) {
 /* ===== Phones ===== */
 @media (max-width: 860px) {
   .two-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .boot {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -1669,6 +1771,14 @@ h1,
 @keyframes jump {
   45% {
     transform: scale(calc(1 + (1 - var(--open)) * 2.2));
+  }
+}
+
+/* A key being pressed */
+@keyframes key {
+  40% {
+    box-shadow: 0 calc(7px - var(--move)) 0 #8d8d8d;
+    transform: translateY(var(--move));
   }
 }
 

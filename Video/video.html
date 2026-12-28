@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<!-- Installation tutorial of the Download page. make-video.js opens this page, draws it frame by frame and makes the .mp4.
+     render(t) draws the screen at second t. The texts are P('Portuguese', 'English'): titles, caps and the scenes below.
+     T has the start of each scene, V when each picture shows up, C the path of the mouse and K its clicks, in seconds -->
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:opsz,wght@14..32,400..600&family=Inconsolata&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;background:#1c1c1c radial-gradient(1000px 760px at 50% 48%,#343434,#262626 45%,#1c1c1c);color:#f2f2f2;font-family:Inter,sans-serif;position:relative}
+.a{position:absolute}.c{position:absolute;left:50%;top:515px}
+.c>*{position:absolute;transform:translate(-50%,-50%)}
+#head{left:0;right:0;top:62px;display:flex;justify-content:center;align-items:center;gap:30px;font:600 78px Archivo;letter-spacing:-.025em}
+#num{width:88px;height:88px;border:5px solid #f2f2f2;border-radius:50%;display:grid;place-items:center;font-size:52px;letter-spacing:0}
+#cap{left:120px;right:120px;top:852px;height:150px;display:grid;place-items:center;text-align:center;font-size:50px;line-height:1.28;color:#e6e6e6;text-wrap:balance}
+#bars{left:560px;right:560px;top:1034px;display:flex;gap:14px}#bars i{flex:1;height:8px;border-radius:9px;background:#3b3b3b;overflow:hidden}#bars b{display:block;height:100%;background:#f2f2f2;transform-origin:0 50%}
+.win{background:#242424;border:2px solid #4a4a4a;border-radius:14px;overflow:hidden;box-shadow:0 30px 80px #0008}
+.bar{height:62px;background:#f2f2f2;color:#111;font-weight:600;font-size:30px;display:flex;align-items:center;padding:0 26px;justify-content:space-between}
+.bar svg{width:130px;height:24px}
+.in{padding:30px 44px}
+.lab{font-size:30px;color:#a8a8a8;margin-bottom:8px}.field{height:72px;border:2px solid #555;border-radius:8px;font-size:38px;display:flex;align-items:center;padding:0 24px;margin-bottom:20px;background:#1c1c1c}
+.pill{border-radius:99px;background:#fff;color:#1c1c1c;font-weight:600}
+.btn{border-radius:8px;background:#f2f2f2;color:#1c1c1c;font-weight:600;font-size:36px;padding:14px 40px;display:inline-block}
+.prog{background:#3b3b3b;border-radius:99px;overflow:hidden}.prog b{display:block;height:100%;background:#16c60c;transform-origin:0 50%}
+.chk{display:flex;align-items:center;gap:26px;font-size:38px;margin:26px 0}.chk i{flex:none;width:48px;height:48px;border:3px solid #a8a8a8;border-radius:8px;position:relative}.chk svg{position:absolute;inset:-3px;width:48px;height:48px}
+.keys{display:flex;gap:36px}.key{width:210px;height:180px;border-radius:24px;background:#f2f2f2;color:#1c1c1c;font:600 68px Archivo;display:grid;place-items:center}
+.opt{font-size:42px;padding:22px 34px;border-radius:8px;margin:10px 0;position:relative}
+.opt u{position:absolute;inset:0;border-radius:8px;background:#f2f2f2}.opt span{position:relative}
+.duo{display:flex;gap:60px}.duo div{text-align:center;font-size:46px;font-weight:600;width:680px}.duo img{width:200px;height:200px;display:block;margin:0 auto 34px}
+#cur{width:62px;height:62px;z-index:9;left:0;top:0;filter:drop-shadow(0 4px 8px #000a)}
+</style></head><body>
+<div class="a" id="head"><span id="num"></span><span id="ttl"></span></div>
+<div id="scenes"></div>
+<div class="a" id="cap"></div>
+<div class="a" id="bars"></div>
+<svg class="a" id="cur" viewBox="0 0 24 24"><path d="M5 2l14.5 12.2-6.6.6 3.8 7-2.9 1.4-3.6-7L5 20.600z" fill="#fff" stroke="#111" stroke-width="1.3" stroke-linejoin="round"/></svg>
+<script>
+const L=new URLSearchParams(location.search).get('l')||'pt',P=(p,e)=>L=='pt'?p:e,I='/img/';
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),r=(t,a,b)=>cl((t-a)/(b-a)),eo=x=>1-(1-x)**3,io=x=>x<.5?4*x**3:1-(-2*x+2)**3/2;
+const sp=x=>x<=0?0:x>=1?1:1+2.2*(x-1)**3+1.2*(x-1)**2;
+const $=i=>document.getElementById(i);
+const winctl='<svg viewBox="0 0 130 24"><path d="M4 12h18M56 3h18v18H56zM108 3l18 18M126 3l-18 18" fill="none" stroke="#111" stroke-width="2.4"/></svg>';
+const cube=k=>`<svg class="cube" id="${k}" viewBox="109 56 294 400" style="overflow:visible"><defs><linearGradient id="${k}t" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#e2e2e2"/></linearGradient><linearGradient id="${k}l" x2=".35" y2="1"><stop stop-color="#f4f4f4"/><stop offset="1" stop-color="#8d8d8d"/></linearGradient><linearGradient id="${k}r" x1="1" x2="0" y2="1"><stop stop-color="#8a8a8a"/><stop offset="1" stop-color="#4c4c4c"/></linearGradient></defs><path fill="url(#${k}l)" d="M109 164l136.5 78v214L109 378z"/><path fill="url(#${k}r)" d="M403 164v90l-136.5 78v-90z"/><path fill="url(#${k}t)" d="M256 56l147 84-147 84-147-84z"/></svg>`;
+// ---- times: start of each scene
+const T=[0,4,14,30.5,51,64.5,71,75.5];
+window.DUR=T[7];
+const titles=[,P('Baixe a ISO','Download the ISO'),P('Grave no pen drive','Write it to a USB drive'),P('Faça a instalação limpa','Perform a clean install'),P('Faça o primeiro login','Complete the first login'),P('Instale o driver de vídeo','Install the video driver')];
+const caps=[ // scene, from, to, text
+[1,.4,4.9,P('Use o botão da página Download. O arquivo tem 1.5 GB.','Use the button on the Download page. The file is 1.5 GB.')],
+[1,5.1,9.8,P('Separe um pen drive e salve seus arquivos em outro lugar.<br>A instalação apaga o disco.','Get a USB drive and save your files somewhere else.<br>The installation erases the disk.')],
+[2,.4,5.7,P('Abra o Rufus, escolha o pen drive e a ISO.<br>Tudo no pen drive será apagado.','Open Rufus, choose the USB drive and the ISO.<br>Everything on the USB drive will be erased.')],
+[2,5.9,11.1,P('Desmarque todas as opções do Windows.','Uncheck all the Windows options.')],
+[2,11.3,16.3,P('Espere a barra terminar.<br>O Ventoy também funciona.','Wait for the bar to finish.<br>Ventoy also works.')],
+[3,.4,5.2,P('Com o pen drive conectado, reinicie o PC e aperte a tecla do menu de boot. Ela muda conforme a placa-mãe.','With the USB drive connected, restart the PC and press the boot menu key. It depends on the motherboard.')],
+[3,5.4,8.9,P('Escolha o pen drive.','Choose the USB drive.')],
+[3,9.1,13.1,P('Clique em “Install now” e depois em “Custom”.','Click “Install now” and then “Custom”.')],
+[3,13.3,18,P('Apague as partições do disco do Windows e clique em “Next”. Confira se é o disco certo.','Delete the partitions of the Windows disk and click “Next”. Make sure it is the right disk.')],
+[3,18.2,20.3,P('Aguarde a instalação terminar.','Wait for the installation to finish.')],
+[4,.4,6.5,P('Com internet, aguarde a barra chegar a 100%.<br>Não desligue o PC.','With internet access, wait for the bar to reach 100%.<br>Do not turn off the PC.')],
+[4,6.7,8.5,P('O PC reinicia sozinho.','The PC restarts by itself.')],
+[4,8.7,13.3,P('Escolha se quer ativar o modo competitivo.','Choose whether to enable competitive mode.<br>This window is in Portuguese.')],
+[5,.4,3.3,P('Baixe no site da marca da sua placa de vídeo.','Download it from the website of your graphics card brand.')],
+[5,3.5,6.3,P('Placa AMD? Veja o guia na página Suporte.','AMD card? See the guide on the Support page.')]];
+$('bars').innerHTML='<i><b></b></i>'.repeat(5);
+const S=(id,h)=>`<div class="c" id="${id}">${h}</div>`;
+$('scenes').innerHTML=
+S('s0',`<div style="top:-70px;width:330px">${cube('q0')}</div><div id="t0" style="top:300px;width:1700px;text-align:center"><div style="font:600 104px Archivo;letter-spacing:-.025em">${P('Como instalar o Fivem OS','How to install Fivem OS')}</div><div style="font-size:48px;color:#c9c9c9;margin-top:24px">${P('Em 5 etapas','In 5 steps')}</div></div>`)+
+S('s1a',`<div class="pill" id="dl" style="width:660px;height:190px;font-size:78px;display:flex;align-items:center;justify-content:space-between;padding:0 24px 0 78px">Download<span style="width:142px;height:142px;border-radius:50%;background:#1c1c1c;display:grid;place-items:center;overflow:hidden"><svg viewBox="0 0 26 26" width="84" height="84"><path id="arr" fill="#fff" d="M13 18.12 6.59 11.72 8.39 9.86 11.72 13.19V2.75H14.28V13.19L17.61 9.86L19.41 11.72Z"/><path fill="#fff" d="M2.75 23.25V16.84H5.31V20.69H20.69V16.84H23.25V23.25Z"/></svg></span></div>`)+
+S('s1b',`<div style="width:1100px"><div style="display:flex;align-items:center;gap:40px;margin-bottom:44px"><img src="${I}download/size.svg" width="130"><div><div style="font-size:62px;font-weight:600">Fivem OS v4.iso</div><div id="gb" style="font-size:44px;color:#a8a8a8;margin-top:8px;font-variant-numeric:tabular-nums"></div></div></div><div class="prog" style="height:26px"><b id="dlb"></b></div></div>`)+
+S('s1c',`<div class="duo"><div id="d1"><img src="${I}download/usb-drive.svg">${P('Pen drive de 4 GB ou mais','USB drive, 4 GB or more')}</div><div id="d2"><img src="${I}support/hdd.svg">${P('Seus arquivos salvos','Your files saved')}</div></div>`)+
+S('s2',`<div class="win" style="width:1180px;height:600px"><div class="bar">Rufus${winctl}</div><div class="in"><div class="lab">${P('Dispositivo','Device')}</div><div class="field"><span id="f1">${P('Pen drive (8 GB)','USB drive (8 GB)')}</span></div><div class="lab">${P('Seleção de boot','Boot selection')}</div><div class="field"><span id="f2">Fivem OS v4.iso</span></div><div class="lab">Status</div><div style="display:flex;gap:28px;align-items:center"><div class="prog" style="flex:1;height:74px;border-radius:8px;position:relative"><b id="rb"></b><span id="rs" style="position:absolute;inset:0;display:grid;place-items:center;font-size:36px;font-weight:600"></span></div><div class="btn" id="go">${P('INICIAR','START')}</div></div></div></div>`)+
+S('s2d',`<div class="win" style="width:1240px;border-color:#777"><div class="bar">${P('Opções do Windows','Windows options')}${winctl}</div><div class="in" style="padding-bottom:36px">${[P('Criar uma conta local','Create a local account'),P('Usar as opções regionais deste PC','Use the regional options of this PC'),P('Desativar a coleta de dados','Disable data collection')].map((x,i)=>`<div class="chk"><i id="k${i}"><svg viewBox="0 0 48 48"><rect width="48" height="48" rx="8" fill="#f2f2f2"/><path d="M12 25l8 8 16-18" fill="none" stroke="#1c1c1c" stroke-width="5"/></svg></i>${x}</div>`).join('')}<div style="text-align:right"><div class="btn">OK</div></div></div></div>`)+
+S('s3a',`<div class="keys">${['F8','F11','F12','Esc'].map((k,i)=>`<div class="key" id="y${i}">${k}</div>`).join('')}</div>`)+
+S('s3b',`<div class="win" style="width:1180px;border-radius:0;border-width:4px;border-color:#a8a8a8"><div class="in"><div style="text-align:center;font-size:44px;font-weight:600;padding-bottom:22px;margin-bottom:20px;border-bottom:3px solid #555">${P('Menu de boot','Boot menu')}</div><div class="opt"><u id="o1"></u><span id="p1">Windows Boot Manager (SSD)</span></div><div class="opt"><u id="o2"></u><span id="p2">${P('UEFI: Pen drive','UEFI: USB drive')}</span></div></div></div>`)+
+S('s3c',`<div class="win" style="width:1240px;height:590px"><div class="bar">Windows Setup${winctl}</div>
+<div class="a" id="w1" style="inset:62px 0 0;display:grid;place-items:center"><div style="text-align:center"><img src="${I}download/windows.svg" width="150" style="display:block;margin:0 auto 60px"><div class="btn" style="font-size:44px;padding:20px 70px">Install now</div></div></div>
+<div class="a" id="w2" style="inset:62px 0 0;padding:44px"><div style="font-size:42px;margin-bottom:34px">Which type of installation do you want?</div><div class="opt" style="border:2px solid #555;padding:32px 34px;margin-bottom:24px"><span>Upgrade</span></div><div class="opt" style="border:2px solid #555;padding:32px 34px"><u id="o3"></u><span id="p3">Custom: Install Windows only</span></div></div>
+<div class="a" id="w3" style="inset:62px 0 0;padding:36px 44px"><div style="font-size:42px;margin-bottom:22px">Where do you want to install Windows?</div><div style="border:2px solid #555;height:270px;background:#1c1c1c;position:relative;font-size:36px">${['Drive 0 Partition 1','Drive 0 Partition 2','Drive 0 Partition 3'].map((x,i)=>`<div class="a" id="z${i}" style="left:0;right:0;top:${i*88}px;height:88px;display:flex;align-items:center;padding:0 28px;border-bottom:1px solid #444">${x}</div>`).join('')}<div class="a" id="z3" style="left:0;right:0;top:0;height:88px;display:flex;align-items:center;padding:0 28px;background:#f2f2f2;color:#1c1c1c;font-weight:600">Drive 0 Unallocated Space</div></div><div style="display:flex;justify-content:space-between;margin-top:26px"><div class="btn" id="del" style="background:#444;color:#f2f2f2">Delete</div><div class="btn" id="nx">Next</div></div></div>
+<div class="a" id="w4" style="inset:62px 0 0;padding:120px 80px"><div style="font-size:50px;font-weight:600;margin-bottom:50px">Installing Windows</div><div class="prog" style="height:26px"><b id="ib"></b></div><div id="ip" style="font-size:42px;color:#c9c9c9;margin-top:34px"></div></div></div>`)+
+S('s4a',`<div style="width:1480px"><svg viewBox="104 91 472 190" width="1480" style="display:block"><defs><pattern id="dots" width="3" height="3" patternUnits="userSpaceOnUse"><rect width="1.5" height="1.5" fill="#767676"/></pattern></defs><rect x="105" y="92" width="470" height="188" fill="#0c0c0c" stroke="#4a4a4a"/><rect x="105.5" y="92.5" width="469" height="22" fill="#fff"/><rect x="112" y="97" width="13" height="13" rx="2" fill="#012456"/><path d="M115 100.5l3.5 3-3.5 3M119.5 107h3.500" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><text id="xt" x="132" y="107.5" font-size="9" fill="#000"></text><path d="M524 103.5h9M545.5 99.5h8v8h-8zM565 99.5l8 8M573 99.5l-8 8" fill="none" stroke="#111"/><g font-family="Inconsolata,monospace" font-size="13"><text x="126" y="136" fill="#3a96dd" textLength="403" lengthAdjust="spacingAndGlyphs">${'='.repeat(62)}</text><text x="139" y="153" fill="#61d6d6" textLength="234" lengthAdjust="spacingAndGlyphs">FIVEM OS - deixando o Windows pronto</text><text x="139" y="170" fill="#f9f1a5" textLength="403" lengthAdjust="spacingAndGlyphs">NAO desligue o PC. Ele reinicia sozinho quando chegar em 100%.</text><text x="126" y="187" fill="#3a96dd" textLength="403" lengthAdjust="spacingAndGlyphs">${'='.repeat(62)}</text><rect x="132.5" y="203" width="325" height="13" fill="url(#dots)"/><rect id="xb" x="132.5" y="203" height="13" fill="#16c60c"/><text id="xp" x="490" y="214" fill="#f2f2f2" text-anchor="end"></text><text id="xs" x="132.5" y="248" fill="#ccc"></text></g></svg></div>`)+
+S('s4b',`<img id="rst" src="${I}support/restart.svg" width="260">`)+
+S('s4c',`<div style="width:1240px;background:#1c1c1c;border:2px solid #4a4a4a;padding:46px 60px 50px;box-shadow:0 30px 80px #0008"><div style="font-size:58px;margin-bottom:40px;white-space:nowrap">Você joga FiveM competitivamente?</div><div id="c1" style="background:#fff;color:#1c1c1c;font-size:42px;font-weight:600;padding:26px 34px">1 &nbsp; Ativar (recomendado)</div><div style="font-size:33px;color:#a0a0a0;margin:16px 0 34px">O PC reinicia uma vez.</div><div style="background:#303030;font-size:42px;font-weight:600;padding:26px 34px">2 &nbsp; Deixar desligado</div><div style="font-size:33px;color:#a0a0a0;margin-top:16px">Nada muda.</div></div>`)+
+S('s5',`<div style="width:1500px;text-align:center"><img id="gpu" src="${I}download/video.svg" width="330"><div style="display:flex;justify-content:center;gap:120px;font:600 76px Archivo;margin-top:40px"><span id="g0">NVIDIA</span><span id="g1">AMD</span><span id="g2">Intel</span></div></div>`)+
+S('s6',`<div style="top:-70px;width:330px">${cube('q6')}</div><div id="t6" style="top:290px;width:1700px;text-align:center;font:600 104px Archivo;letter-spacing:-.025em">${P('Pronto para jogar','Ready to play')}</div>`);
+// scene visibility [id, scene, in, out]
+const V=[['s0',0,-1,3.7],['s1a',1,.3,2.5],['s1b',1,2.6,4.9],['s1c',1,5,9.8],['s2',2,.3,16.3],['s2d',2,6,11.1],['s3a',3,.3,5.2],['s3b',3,5.4,8.9],['s3c',3,9.1,20.3],['s4a',4,.3,6.5],['s4b',4,6.7,8.5],['s4c',4,8.7,13.3],['s5',5,.3,6.3],['s6',6,.1,99]];
+const st=[[0,'Esperando a area de trabalho ficar pronta...'],[13,'Ajustes de FPS...'],[24,'Baixando o FiveM...'],[40,'Baixando o Google Chrome...'],[50,'Instalando a Steam...'],[57,'Instalando o Discord (fica minimizado, nao precisa mexer)...'],[76,'Instalando o Rockstar Games Launcher...'],[84,'Programas instalados.'],[99,'Finalizando...'],[100,'Pronto! O PC vai reiniciar.']];
+// cursor path: [time, x, y] ; clicks
+const C=[[4.5,1500,900],[5.6,1200,560],[6.4,1200,560],[6.7,1500,960,1],
+[18.2,1500,900,1],[19.2,1410,668],[20.3,1410,668],[21.2,408,434],[22,408,434],[22.5,408,508],[23,408,508],[23.5,408,582],[23.9,408,582],[24.6,1470,670],[25.1,1470,670],[25.4,1500,960,1],
+[39.7,1500,900,1],[40.6,1010,650],[41.4,1010,650],[42.2,1000,620],[43.4,1000,620],[44.6,480,728],[46.6,480,728],[47.5,1456,728],[48.5,1456,728],[48.8,1500,960,1],
+[59.8,1500,900,1],[61,1000,430],[63.9,1000,430],[64.2,1300,960,1]];
+const K=[6.2,20,21.8,22.8,23.7,24.9,41.1,43.1,45,45.6,46.2,48.2,62.2];window.CC=C;
+const cubeAt=(id,t)=>[...$(id).querySelectorAll('path')].forEach((p,i)=>{const [x,y]=[[-90,50],[90,50],[0,-76]][i],k=sp(r(t,.1+i*.13,.95+i*.13));p.style.opacity=r(t,.1+i*.13,.4+i*.13);p.style.transform=`translate(${x*(1-k)}px,${y*(1-k)}px)`});
+const press=(t,k)=>1-.07*r(t,k-.1,k)*(1-r(t,k,k+.25));
+window.render=t=>{
+ let s=0;while(s<6&&t>=T[s+1])s++;const u=t-T[s];
+ for(const[id,n,a,b]of V){const e=$(id),x=t-T[n],o=r(x,a,a+.35)*(1-r(x,b-.25,b));e.style.display=o>0?'':'none';e.style.opacity=o;const k=eo(r(x,a,a+.5));e.style.transform=`translateY(${(1-k)*34}px) scale(${.96+.04*k})`}
+ const mid=s>=1&&s<=5,h=mid?eo(r(u,0,.4))*(1-r(t,T[s+1]-.2,T[s+1])):0;
+ $('head').style.opacity=h;$('head').style.transform=`translateY(${(1-h)*-20}px)`;if(mid){$('num').textContent=s;$('ttl').textContent=titles[s]}
+ const c=caps.find(c=>t>=T[c[0]]+c[1]&&t<T[c[0]]+c[2]);const cp=$('cap');if(c){const x=t-T[c[0]];if(cp.dataset.k!=c[3]){cp.innerHTML='<div>'+c[3]+'</div>';cp.dataset.k=c[3]}cp.style.opacity=r(x,c[1],c[1]+.3)*(1-r(x,c[2]-.2,c[2]))}else cp.style.opacity=0;
+ $('bars').style.opacity=r(t,T[1],T[1]+.4)*(1-r(t,T[6]-.3,T[6]));[...$('bars').querySelectorAll('b')].forEach((b,i)=>b.style.transform=`scaleX(${r(t,T[i+1],T[i+2])})`);
+ // intro / end
+ cubeAt('q0',t+.25);cubeAt('q6',t-T[6]);$('t0').style.opacity=1;$('t6').style.opacity=r(t-T[6],.7,1.1);
+ if(s==1){$('dl').style.transform=`translate(-50%,-50%) scale(${press(t,6.2)})`;$('arr').style.transform=`translateY(${t>6.2?((t-6.2)*2.5%1)*6:0}px)`;const d=io(r(u,2.8,4.5));$('dlb').style.transform=`scaleX(${d})`;$('gb').textContent=(1.5*d).toFixed(1)+' GB / 1.5 GB';
+  $('d1').style.opacity=r(u,5.1,5.5);$('d2').style.opacity=r(u,6.1,6.5);$('d2').style.transform=`translateY(${30*(1-eo(r(u,6.1,6.6)))}px)`}
+ if(s==2){$('f1').style.opacity=r(u,1.2,1.5);$('f2').style.opacity=r(u,2.6,2.9);$('go').style.transform=`scale(${press(t,20)})`;
+  [21.8,22.8,23.7].forEach((k,i)=>$('k'+i).firstChild.style.opacity=1-r(t,k,k+.15));
+  const b=io(r(u,11.3,14.3));$('rb').style.transform=`scaleX(${b})`;$('rs').textContent=b>=1||u<5.6?P('PRONTO','READY'):b>0?Math.round(b*100)+'%':''}
+ if(s==3){[0,1,2,3].forEach(i=>{const k=1+i*.9;$('y'+i).style.transform=`translateY(${14*r(u,k-.12,k)*(1-r(u,k,k+.25))}px)`});
+  const o=u>7;$('o1').style.opacity=o?0:1;$('o2').style.opacity=o?1:0;$('p1').style.color=o?'':'#1c1c1c';$('p2').style.color=o?'#1c1c1c':'';
+  const cut=[41.2-T[3],43.4-T[3],18.1];[['w1',-1,cut[0]],['w2',cut[0],cut[1]],['w3',cut[1],cut[2]],['w4',cut[2],99]].forEach(([i,a,b])=>{$(i).style.opacity=r(u,a,a+.25)*(1-r(u,b-.01,b+.01))});
+  const m=t>43.05;$('o3').style.opacity=m?1:0;$('p3').style.color=m?'#1c1c1c':'';
+  [45,45.6,46.2].forEach((k,i)=>{const e=$('z'+i),g=t<k;e.style.top=(i-[45,45.6,46.2].filter(q=>t>=q).length)*88+'px';e.style.opacity=g?1:0;const sel=g&&(i==0||t>=[0,45,45.6][i]);e.style.background=sel?'#f2f2f2':'';e.style.color=sel?'#1c1c1c':''});$('z3').style.opacity=t>46.2?1:0;
+  $('del').style.transform=`scale(${press(t,45)*press(t,45.6)*press(t,46.2)})`;$('nx').style.transform=`scale(${press(t,48.2)})`;
+  const g=r(u,18.2,20.1);$('ib').style.transform=`scaleX(${g})`;$('ip').textContent=Math.round(g*100)+'%'}
+ if(s==4){const n=Math.round(100*r(u,.7,5.6)),q=st.findLast(x=>x[0]<=n)[1];$('xt').textContent='FiveM OS - '+n+'%';$('xp').textContent=n+'%';$('xs').textContent=q;$('xs').setAttribute('textLength',q.length*6.5);$('xb').setAttribute('width',3.25*n);
+  $('rst').style.transform=`translate(-50%,-50%) rotate(${360*io(r(u,6.8,8.4))}deg)`;$('c1').style.transform=`scale(${press(t,62.2)})`}
+ if(s==5){[0,1,2].forEach(i=>{const k=eo(r(u,.7+i*.3,1.2+i*.3)),dim=u>3.5&&i!=1?1-.7*r(u,3.5,3.9):1;$('g'+i).style.cssText=`opacity:${k*dim};transform:translateY(${30*(1-k)}px)`})}
+ // cursor
+ let i=C.findLastIndex(p=>p[0]<=t),e=$('cur');if(i<0||i==C.length-1||(C[i][3]&&C[i+1][3])){e.style.display='none'}else{const p=C[i],q=C[i+1],k=io((t-p[0])/(q[0]-p[0]));let pr=1;K.forEach(z=>pr*=press(t,z)**2);e.style.display='';e.style.opacity=p[3]?r(k,0,.3):q[3]?1-k:1;e.style.transform=`translate(${p[1]+(q[1]-p[1])*k-13}px,${p[2]+(q[2]-p[2])*k-5}px) scale(${pr})`}
+};
+</script></body></html>

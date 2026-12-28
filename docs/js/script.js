@@ -373,3 +373,19 @@ if (bootKeys) {
     brand.addEventListener('change', () => show(brand));
   }
 }
+
+// ===== Download page: the video at the moment of each step =====
+const video = document.getElementById('video');
+
+for (const link of document.querySelectorAll('.see')) {
+  link.addEventListener('click', (event) => {
+    event.preventDefault();
+    const go = () => { video.currentTime = link.dataset.second; };
+    // The video is only loaded when it plays: before that there is no moment to go to
+    if (video.readyState) go();
+    else video.addEventListener('loadedmetadata', go, { once: true });
+    video.play().catch(() => {}); // a browser that refuses leaves the video ready for the person to play
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    video.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
+  });
+}

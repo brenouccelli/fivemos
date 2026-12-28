@@ -554,6 +554,29 @@ body:has(.cube) {
   text-wrap: balance;
 }
 
+/* Page not found: the cube comes apart, and there is a button for each language */
+.apart path {
+  transform: translate(calc(var(--x) * 9px), calc(var(--y) * 9px));
+}
+
+.ways {
+  display: flex;
+  gap: 12px;
+}
+
+.btn-way {
+  padding: 14px 28px;
+  background: #fff;
+  color: var(--background);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.intro {
+  margin: -8px 0 24px;
+  color: var(--gray);
+}
+
 .home .tagline {
   margin-bottom: 36px;
   font-size: 20px;
@@ -734,7 +757,7 @@ body:has(.cube) {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: var(--button) url(../img/arrow.svg?v=19) center / 20px no-repeat;
+  background: var(--button) url(../img/arrow.svg?v=20) center / 20px no-repeat;
   transition: background-color .2s;
 }
 
@@ -1054,6 +1077,21 @@ body:has(.cube) {
   font-weight: 600;
 }
 
+/* Below each step: opens the video at its moment */
+.steps .see {
+  display: inline-flex;
+  align-items: center;
+  height: auto;
+  min-height: 44px;
+  padding: 0;
+  color: var(--gray);
+  font-size: 14px;
+}
+
+.steps li:has(.see) > label {
+  height: auto;
+}
+
 /* Boot menu key: the brands on one side, the key on the other */
 .boot {
   display: grid;
@@ -1251,7 +1289,7 @@ body:has(.cube) {
   content: "";
   width: 24px;
   height: 24px;
-  background: url(../img/done.svg?v=19) center / contain no-repeat;
+  background: url(../img/done.svg?v=20) center / contain no-repeat;
   clip-path: inset(0 100% 0 0);
   transition: clip-path .25s .1s;
 }
@@ -1433,6 +1471,11 @@ body:has(.cube) {
     column-gap: 14px;
   }
 
+  /* Lined up with the text of the step */
+  .steps .see {
+    margin-left: 50px;
+  }
+
   .steps img {
     position: static;
     grid-area: 1 / 3 / span 2;
@@ -1549,6 +1592,22 @@ body:has(.cube) {
   .choice span {
     padding: 0 6px;
   }
+}
+
+/* ===== From one page to the next =====
+   The header stays still and the rest fades. Browsers that do not know this change pages as always */
+@view-transition {
+  navigation: auto;
+}
+
+.header {
+  view-transition-name: header;
+}
+
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: .22s;
 }
 
 /* ===== Animations =====
@@ -1792,6 +1851,10 @@ h1,
    For people who turn animations off on their device: everything appears in place, without sliding, hopping or growing.
    Fivem OS leaves the Windows animations off, and Chrome tells the sites about it. */
 @media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+
   :root {
     --rise: 0px;
     --move: 0px;

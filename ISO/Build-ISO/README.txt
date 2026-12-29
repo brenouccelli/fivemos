@@ -854,6 +854,15 @@ show up there: "pronto" = done, "AVISO" = warning.
 107) American keyboard (by request): it comes added beside the Brazilian one, for the 60% keyboards.
   ABNT2 stays first. Win+Space, or the POR/ENG button next to the clock, switches. To always start
   with the American one: Settings > Time & Language > Language > Keyboard, default input method.
+108) Four fixes after a complete check (by request):
+  - disabledynamictick stays out of notebooks again: tweaks.ps1 left them out, and extras.cmd turned
+    it on for every PC;
+  - the check of Focus Assist at the first login also runs without a window (quiet.vbs focus);
+  - IPv6 off for the whole Windows (DisabledComponents = 0xFF), also on a network card whose driver
+    is installed later. To turn it on again: delete the value DisabledComponents in
+    HKLM\SYSTEM\CurrentControlSet\Services\Tcpip6\Parameters and restart;
+  - an account created later gets the right icons in the Start search too (IconsOnly 0 in the default
+    profile, as in the first account).
 
 
 WHAT WENT IN (Renan Filg v10.5.6 + GGOS 0.9.4 + Memory.7z)
@@ -862,7 +871,7 @@ Renan v10.5.6
   - No hibernation (the RenanFilg plan is gone: it never stayed active, item 55)
   - Default programs: Chrome (internet), 7-Zip (zip/rar) and the Media Player Classic of K-Lite
     (video and music, item 80)
-  - BCDEdit: dynamic tick off, classic boot menu (F8), Last Known Good and timeout 7 (hypervisor off
+  - BCDEdit: dynamic tick off (not on notebooks, item 108), classic boot menu (F8), Last Known Good and timeout 7 (hypervisor off
     is in the tweaks.ps1 of the ISO)
   - R.reg (privacy, Game Bar off, notifications off, taskbar, Explorer, Steam etc.), without turning
     off Filter Keys and without turning off Automatic Maintenance (item 46)

@@ -71,9 +71,9 @@ reg add "HKCU\Keyboard Layout\Toggle" /v HotKey /t REG_SZ /d 3 /f >nul 2>&1
 :: ------------------------------------------------------------------ 4. BCDEdit (Renan v10 + GGOS)
 :: useplatformtick (GGOS) is out (by request): it makes Windows keep time with another, slower clock, and Microsoft
 :: documents it only for debugging. Without the line, Windows uses its own default.
+:: disabledynamictick is set by tweaks.ps1, which leaves notebooks out (battery and heat).
 echo - BCDEdit...
 >"%PROG%" echo 86 BCDEdit...
-bcdedit /set disabledynamictick yes >nul 2>&1
 bcdedit /set bootmenupolicy Legacy >nul 2>&1
 bcdedit /set lastknowngood yes >nul 2>&1
 bcdedit /timeout 7 >nul 2>&1

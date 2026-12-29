@@ -4,6 +4,7 @@
 '   quiet.vbs temp       right-click menu, "Limpar arquivos temporarios": starts the task "FiveM OS Temp" (cleanup.cmd temp)
 '   quiet.vbs fps        at each login: ajustes-fps.ps1 (graphics list, USB, network and NVIDIA)
 '   quiet.vbs first      first-login.ps1, once, at the first login after the installation
+'   quiet.vbs focus      preferencias.ps1 -SoFoco, once, at the first login (Focus Assist rules off)
 '   quiet.vbs choice     the choice window of the first login after the installation (choice.ps1)
 Option Explicit
 Dim sh, win, what
@@ -23,6 +24,8 @@ Select Case what
         sh.Run win & "\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File " & win & "\WindowsUltraLite\ajustes-fps.ps1", 0, True
     Case "first"
         sh.Run win & "\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File " & win & "\Setup\Scripts\first-login.ps1", 0, False
+    Case "focus"
+        sh.Run win & "\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File " & win & "\Setup\Scripts\preferencias.ps1 -SoFoco", 0, False
     Case "choice"
         sh.Run win & "\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File " & win & "\FiveMApps\choice.ps1", 0, False
 End Select

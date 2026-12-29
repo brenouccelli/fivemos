@@ -755,6 +755,29 @@ if (Test-Path $x) {
 # Thumbnails on: with them off (the extras of older ISOs do it), the Start search shows the icon of a picture file in place
 # of the icon of the Store apps (Settings, NVIDIA Control Panel, Claude...)
 Set-ItemProperty $adv IconsOnly 0 -Type DWord
+# The same in the default profile, for an account created later (visual.ps1 leaves them off there). reg.exe, and not the
+# registry of PowerShell, which could keep the file open
+$pd = 'HKU\FIVEMOSDEF'
+reg.exe load $pd "$env:SystemDrive\Users\Default\NTUSER.DAT" 2>&1 | Out-Null
+if ($LASTEXITCODE -eq 0) {
+    reg.exe add "$pd\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" /v IconsOnly /t REG_DWORD /d 0 /f 2>&1 | Out-Null
+    $okPd = $LASTEXITCODE -eq 0
+    reg.exe unload $pd 2>&1 | Out-Null
+    if ($okPd -and $LASTEXITCODE -eq 0) { Write-Host 'Contas novas: icones da pesquisa certos' } else { Write-Host 'AVISO: contas novas: o perfil padrao nao foi gravado ou nao fechou' -ForegroundColor Yellow }
+} else { Write-Host 'AVISO: contas novas: o perfil padrao nao abriu' -ForegroundColor Yellow }
+
+# Notebooks keep the dynamic tick of Windows (battery and heat). tweaks.ps1 already leaves them out, but the extras of older
+# ISOs turned it off on every PC
+if (Get-CimInstance Win32_Battery) {
+    bcdedit /deletevalue "{current}" disabledynamictick 2>$null | Out-Null
+    Write-Host 'Notebook: timer dinamico no padrao do Windows'
+}
+
+# IPv6 off for the whole Windows, also on a network card whose driver is installed later (the extras only turn it off on the
+# cards that exist now). 0xFF is the value that Microsoft documents. Takes effect on the restart. To go back: delete it
+$v6 = 'HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip6\Parameters'; Chave $v6
+Set-ItemProperty $v6 DisabledComponents 255 -Type DWord
+Write-Host "IPv6: desligado em todas as placas (DisabledComponents = $((Get-ItemProperty $v6).DisabledComponents))"
 
 # "Fivem OS" where the other optimized ISOs put their name (by request): owner and organization (winver), manufacturer and
 # model (Settings > System > About), the start menu of the PC and drive C:. The name of the PC (FIVEM-OS) comes from
@@ -876,6 +899,12 @@ if (Test-Path "$pasta\first-login.ps1") {
     if ((Test-Path $qv) -and (Select-String -LiteralPath $qv -SimpleMatch 'Case "first"' -Quiet)) { Set-ItemProperty $ro 'FivemOSPrimeiroLogin' "$env:SystemRoot\System32\wscript.exe //B //Nologo $qv first" }
     else { Set-ItemProperty $ro 'FivemOSPrimeiroLogin' "powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$pasta\first-login.ps1`"" }
 } else { Write-Host 'AVISO: faltou o first-login.ps1' -ForegroundColor Yellow }
+# preferencias.ps1 leaves one more check of Focus Assist for the next login: also without a window
+$ro = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\RunOnce'
+$qv = "$env:SystemRoot\FiveMApps\quiet.vbs"
+if ((Get-ItemProperty $ro -ErrorAction SilentlyContinue).WULFoco -and (Test-Path $qv) -and (Select-String -LiteralPath $qv -SimpleMatch 'Case "focus"' -Quiet)) {
+    Set-ItemProperty $ro 'WULFoco' "$env:SystemRoot\System32\wscript.exe //B //Nologo $qv focus"
+}
 # The choice window opens faster when what it compiles is already done
 if (Test-Path "$env:SystemRoot\FiveMApps\choice.ps1") { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:SystemRoot\FiveMApps\choice.ps1" -Preparar }
 

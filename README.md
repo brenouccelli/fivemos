@@ -127,6 +127,6 @@ To build the same ISO with Windows fully in Brazilian Portuguese, also place the
 
 ## Developers
 
-**Ousado**, **Brenkz** and **QTA**
+**Claude**, **Brenkz**, **Ousado** and **QTA**
 
 <sub>Unofficial project, not affiliated with Microsoft, FiveM (Cfx.re) or Rockstar Games.</sub>

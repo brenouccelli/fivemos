@@ -760,7 +760,7 @@ body:has(.cube) {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: var(--button) url(../img/arrow.svg?v=24) center / 20px no-repeat;
+  background: var(--button) url(../img/arrow.svg?v=25) center / 20px no-repeat;
   transition: background-color .2s;
 }
 
@@ -1056,6 +1056,24 @@ body:has(.cube) {
   gap: 8px;
 }
 
+/* The two versions of Windows. With 11 chosen, the page shows only that it is coming */
+.versions .choice {
+  --last: 1;
+}
+
+.windows-11,
+main:has(#windows-11:checked) :is(#iso-link, .facts:not(.windows-11), .warnings, section + section) {
+  display: none;
+}
+
+main:has(#windows-11:checked) .btn-download.windows-11 {
+  display: inline-flex;
+}
+
+main:has(#windows-11:checked) .facts.windows-11 {
+  display: flex;
+}
+
 .warnings {
   margin-top: clamp(44px, 6vw, 72px);
   padding-top: clamp(32px, 4vw, 44px);
@@ -1345,7 +1363,7 @@ body:has(.cube) {
   content: "";
   width: 24px;
   height: 24px;
-  background: url(../img/done.svg?v=24) center / contain no-repeat;
+  background: url(../img/done.svg?v=25) center / contain no-repeat;
   clip-path: inset(0 100% 0 0);
   transition: clip-path .25s .1s;
 }

@@ -668,7 +668,7 @@ foreach ($e in Get-WindowsImage -ImagePath $wim) {
 
     # Microsoft Store apps: all of them go out. Snip & Sketch (screenshots) and the libraries it uses stay.
     $manter = 'VCLibs|UI\.Xaml|NET\.Native|ScreenSketch'
-    if ($Portugues) { $manter = 'VCLibs' }   # v4 has only this one
+    if ($Portugues) { $manter = 'VCLibs|WindowsCalculator' }   # v4 has only VCLibs; the Calculator stays by request
     $apps = try { @(Get-AppxProvisionedPackage -Path $mount) } catch { @() }
     foreach ($ap in $apps) {
         if ($ap.DisplayName -notmatch $manter) {

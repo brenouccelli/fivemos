@@ -397,8 +397,11 @@ function ConferirPortugues($raiz) {
         if ($f.Count) { "features still on: $($f -join ', ')" }
     } catch { "could not check the features ($($_.Exception.Message))" }
     try {
-        $a = @(Get-AppxProvisionedPackage -Path $raiz -ErrorAction Stop | Where-Object { $_.DisplayName -notmatch 'VCLibs' } | ForEach-Object { $_.DisplayName })
+        $todos = @(Get-AppxProvisionedPackage -Path $raiz -ErrorAction Stop | ForEach-Object { $_.DisplayName })
+        $a = @($todos | Where-Object { $_ -notmatch 'VCLibs|WindowsCalculator' })
         if ($a.Count) { "Store apps still there: $($a -join ', ')" }
+        # the Calculator stays (by request), with the library it uses
+        if (-not ($todos -match 'WindowsCalculator') -or -not (Test-Path "$raiz\Program Files\WindowsApps\Microsoft.UI.Xaml.2.0_*_x64__*")) { 'the Calculator is missing' }
     } catch { "could not check the Store apps ($($_.Exception.Message))" }
     if (-not (Test-Path -LiteralPath "$raiz\Windows\Speech_OneCore\Engines\TTS\pt-BR\M1046Maria.APM")) { 'the voice Maria is missing (the voice of Windows would be the English one)' }
 }

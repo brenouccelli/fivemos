@@ -442,6 +442,8 @@ Set-ItemProperty $ns NOC_GLOBAL_SETTING_ALLOW_NOTIFICATION_SOUND 0 -Type DWord
 # Search and Task View hidden, fast keyboard, Focus Assist rules off
 Progresso 8 'Pesquisa, teclado e Assistente de Foco...'
 & "$pasta\preferencias.ps1"
+# Text cursor without blinking (by request): "None" in Keyboard Properties. -1 = does not blink
+Set-ItemProperty 'HKCU:\Control Panel\Desktop' CursorBlinkRate '-1' -Type String
 # Apply now (the desktop is ready, so it is safe to restart Explorer)
 Progresso 9 'Aplicando (o Explorador reinicia)...'
 Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue

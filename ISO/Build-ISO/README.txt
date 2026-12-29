@@ -789,8 +789,8 @@ show up there: "pronto" = done, "AVISO" = warning.
   mixing old files. The build is the same (19045.3803); with another one it stops.
   - The first slimming, which the English ISO had before Build-ISO existed, is done again from lists
     taken by comparing the original English ISO with v4: 17 parts of Windows, 9 features, all the
-    Store apps, the folders of WinSxS that only updates use and 83 registry values. After it, the
-    same steps as always. The lists are in portuguese.ps1.
+    Store apps but the Calculator, the folders of WinSxS that only updates use and 83 registry
+    values. After it, the same steps as always. The lists are in portuguese.ps1.
   - Also out, found when the first Portuguese ISO came out with 1.70 GB: the virus definitions of
     Defender and Application Guard (about 175 MB) and the OneDrive shortcut, which v4 does not have.
     Remote Desktop Connection goes out of the image itself (by request).
@@ -803,8 +803,13 @@ show up there: "pronto" = done, "AVISO" = warning.
     removal stays pending, it stops, because that ISO would not install.
   - The voice of Windows is Maria, in Portuguese (by request), and it is the default one: /tts reads
     with it. v4 in English has only Zira. It takes about 43 MB of disk and no RAM while it is quiet.
+  - The Calculator of Windows stays (by request), with the library it uses: about 10 MB on the disk
+    and no RAM while it is closed. v4 in English does not have it: its base came without it.
   - The first one was built and installed in a virtual machine in December 2026. Test each new ISO
     there first.
+
+94) Text cursor without blinking (by request): "None" in Control Panel > Keyboard > "Cursor blink
+  rate" (CursorBlinkRate = -1). Set on the first login.
 
 
 WHAT WENT IN (Renan Filg v10.5.6 + GGOS 0.9.4 + Memory.7z)

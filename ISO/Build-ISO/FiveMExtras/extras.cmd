@@ -367,9 +367,8 @@ reg add "HKCU\Control Panel\Desktop" /v WallPaper /t REG_SZ /d "" /f >nul 2>&1
 reg add "HKCU\Control Panel\Colors" /v Background /t REG_SZ /d "0 0 0" /f >nul 2>&1
 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Wallpapers" /v BackgroundType /t REG_DWORD /d 1 /f >nul 2>&1
 del /f /q "%APPDATA%\Microsoft\Windows\Themes\TranscodedWallpaper" >nul 2>&1
-:: Background apps: the main switch comes off, in section 9. Here they are also turned off one by one, except the
-:: "Windows Feature Experience Pack" of Win+Shift+S, in case someone turns the main switch on again. Only the apps that
-:: exist in this ISO (Build-ISO removes the Store apps: Photos, Xbox, Camera, Calculator...).
+:: Background apps: turned off one by one, except the search and the "Windows Feature Experience Pack" of Win+Shift+S.
+:: The main switch stays on, for the search (section 9). Only the apps that exist in this ISO (Build-ISO removes the Store apps: Photos, Xbox, Camera, Calculator...).
 for %%a in (windows.immersivecontrolpanel_cw5n1h2txyewy Microsoft.Windows.SecHealthUI_cw5n1h2txyewy Microsoft.MicrosoftEdge_8wekyb3d8bbwe Microsoft.Windows.ContentDeliveryManager_cw5n1h2txyewy) do (
     reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications\%%a" /v Disabled /t REG_DWORD /d 1 /f >nul 2>&1
     reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications\%%a" /v DisabledByUser /t REG_DWORD /d 1 /f >nul 2>&1
@@ -381,8 +380,9 @@ echo - Conferindo Menu Iniciar, pesquisa, segundo plano, print, cores, modo de e
 >"%PROG%" echo 95 Conferindo Menu Iniciar, pesquisa, print, cores, energia e indexador...
 :: Start search
 reg delete "HKLM\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy" /v LetAppsRunInBackground /f >nul 2>&1
-:: Background apps: main switch off, by request. The Start search has its own switch, which stays on.
-reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications" /v GlobalUserDisabled /t REG_DWORD /d 1 /f >nul 2>&1
+:: Background apps: main switch on (Windows default), because the Start search updates its list of apps with background
+:: tasks. With it off, the search did not find what was installed later. The apps are off one by one, in section 8.
+reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications" /v GlobalUserDisabled /t REG_DWORD /d 0 /f >nul 2>&1
 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Search" /v BackgroundAppGlobalToggle /t REG_DWORD /d 1 /f >nul 2>&1
 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Search" /v BingSearchEnabled /t REG_DWORD /d 0 /f >nul 2>&1
 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Search" /v SearchboxTaskbarMode /t REG_DWORD /d 0 /f >nul 2>&1

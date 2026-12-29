@@ -746,6 +746,24 @@ else {
     else { Write-Host 'AVISO: o Remote Desktop Connection continua em Apps & features' -ForegroundColor Yellow }
 }
 
+# Start search: its list of apps is updated by background tasks, so the main switch of the background apps is on (FiveMExtras
+# of the ISOs made before turned it off, and the search did not find the apps installed later). At the next login the list
+# made so far is deleted, once, and Windows makes a new one with everything.
+$bg = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications'; Chave $bg
+Set-ItemProperty $bg GlobalUserDisabled 0 -Type DWord
+Set-Content -LiteralPath "$pasta\pesquisa.ps1" -Encoding ASCII -Value @(
+    '$p = "$env:LOCALAPPDATA\Packages\Microsoft.Windows.Search_cw5n1h2txyewy"',
+    '# the search opens again by itself and locks its files: closes it and tries again',
+    'for ($i = 0; $i -lt 20; $i++) {',
+    '    Stop-Process -Name SearchApp -Force -ErrorAction SilentlyContinue',
+    '    Remove-Item "$p\LocalState\ConstraintIndex", "$p\LocalState\DeviceSearchCache", "$p\LocalState\AppIconCache" -Recurse -Force -ErrorAction SilentlyContinue',
+    '    Remove-Item "$p\Settings\settings.dat*" -Force -ErrorAction SilentlyContinue',
+    '    if (-not (Test-Path "$p\Settings\settings.dat") -and -not (Test-Path "$p\LocalState\DeviceSearchCache")) { break }',
+    '    Start-Sleep 1',
+    '}')
+$ro = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\RunOnce'; Chave $ro
+Set-ItemProperty $ro 'FivemOSPesquisa' "powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$pasta\pesquisa.ps1`""
+
 # 9) Finish
 Progresso 99 'Finalizando...'
 try {

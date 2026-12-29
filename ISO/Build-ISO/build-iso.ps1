@@ -38,7 +38,11 @@
 # The same ISO, with the whole Windows in Brazilian Portuguese: Build-ISO-Portuguese.bat (it runs this script with
 # -Portugues). It starts from the original ISO of Microsoft in Portuguese (-IsoOriginal) and takes the scripts from the
 # highest "Fivem OS vN.iso", from v4 on. What only it does is in portuguese.ps1. Makes "Fivem OS v4 PT-BR.iso".
-param([string]$Iso = "", [string]$Work = "C:\FivemOS_build", [string]$Saida = "", [switch]$Portugues, [string]$IsoOriginal = "")
+#
+# Only the script of the first login (setup.ps1) changed: Update-Portuguese-ISO.bat (it runs this script with
+# -SoSetup). It takes the newest "Fivem OS vN PT-BR.iso", changes only setup.ps1 and makes a new ISO next to it. The
+# Windows image stays exactly the same, so it takes little time.
+param([string]$Iso = "", [string]$Work = "C:\FivemOS_build", [string]$Saida = "", [switch]$Portugues, [string]$IsoOriginal = "", [switch]$SoSetup)
 $ErrorActionPreference = 'Stop'
 
 if ($Portugues) {
@@ -57,6 +61,20 @@ if ($Portugues) {
         $nome = [IO.Path]::GetFileNameWithoutExtension($Iso) + ' PT-BR'
         $Saida = Join-Path (Split-Path (Resolve-Path $Iso).Path) "$nome.iso"
         for ($n = 2; Test-Path -LiteralPath $Saida; $n++) { $Saida = Join-Path (Split-Path (Resolve-Path $Iso).Path) "$nome ($n).iso" }
+    }
+}
+if ($SoSetup) {
+    . "$PSScriptRoot\portuguese.ps1"
+    if (-not $Iso) {
+        $Iso = TodasAsIsos | Where-Object { $_.Name -match '^fivem\s*os\s*v\d+(?:\.\d+)? pt-br(?: ?\(\d+\))?\.iso$' } |
+            Sort-Object LastWriteTime -Descending | Select-Object -First 1 -ExpandProperty FullName
+    }
+    if (-not $Iso) { Write-Host 'Could not find "Fivem OS v4 PT-BR.iso". Put it in the same folder as this script (or in Downloads) and run it again.' -ForegroundColor Red; exit 1 }
+    if (-not $Saida) {
+        # never writes over one that exists
+        $pastaIso = Split-Path (Resolve-Path -LiteralPath $Iso).Path
+        $nome = [IO.Path]::GetFileNameWithoutExtension($Iso) -replace ' ?\(\d+\)$', ''
+        for ($n = 2; Test-Path -LiteralPath ($Saida = Join-Path $pastaIso "$nome ($n).iso"); $n++) { }
     }
 }
 if (-not $Iso) {
@@ -109,9 +127,9 @@ if (-not $Saida) {
 # never writes over the input ISO: fivem-final-nova.iso -> fivem-final-nova-2.iso
 if ($Saida -eq $Iso) { $Saida = Join-Path (Split-Path $Iso) ([IO.Path]::GetFileNameWithoutExtension($Iso) + '-2.iso') }
 Write-Host "Will make: $Saida" 
-if (-not (Test-Path "$PSScriptRoot\rockstar-fivem.ps1")) { Write-Host 'rockstar-fivem.ps1 is missing next to this script.' -ForegroundColor Red; exit 1 }
+if (-not $SoSetup -and -not (Test-Path "$PSScriptRoot\rockstar-fivem.ps1")) { Write-Host 'rockstar-fivem.ps1 is missing next to this script.' -ForegroundColor Red; exit 1 }
 if (-not (Test-Path "$PSScriptRoot\setup.ps1")) { Write-Host 'setup.ps1 is missing next to this script.' -ForegroundColor Red; exit 1 }
-if (-not (Test-Path "$PSScriptRoot\FiveMExtras\extras.cmd")) { Write-Host 'The FiveMExtras folder is missing next to this script.' -ForegroundColor Red; exit 1 }
+if (-not $SoSetup -and -not (Test-Path "$PSScriptRoot\FiveMExtras\extras.cmd")) { Write-Host 'The FiveMExtras folder is missing next to this script.' -ForegroundColor Red; exit 1 }
 Write-Host "ISO: $Iso"
 
 function AcharOscdimg {
@@ -300,7 +318,12 @@ function DesfazerPrivacidade($raiz) {
 }
 
 # ---------- 1) Extract the ISO ----------
-Write-Host "`n[1/4] Extracting the ISO..." -ForegroundColor Cyan
+function FazerIso {
+    $boot = if (Test-Path "$src\boot\etfsboot.com") { "2#p0,e,b$src\boot\etfsboot.com#pEF,e,b$src\efi\microsoft\boot\efisys.bin" } else { "1#pEF,e,b$src\efi\microsoft\boot\efisys.bin" }
+    & $oscdimg -m -o -u2 -udfver102 "-l$rotulo" "-bootdata:$boot" $src $Saida
+    if ($LASTEXITCODE -ne 0) { throw 'oscdimg failed' }
+}
+Write-Host "`n[1/$(if ($SoSetup) { 2 } else { 4 })] Extracting the ISO..." -ForegroundColor Cyan
 $rotulo = 'FIVEM'
 # in Portuguese, the ISO that is extracted is the original one; from Fivem OS only its loose files come, right below
 $isoFivem = $Iso
@@ -325,6 +348,22 @@ if (-not (Test-Path "$src\sources\install.*")) {
     exit 1
 }
 attrib -r "$src\*.*" /s /d | Out-Null
+# -SoSetup: changes setup.ps1 and goes straight to making the ISO
+if ($SoSetup) {
+    $sp = "$src\sources\`$OEM`$\`$`$\Setup\Scripts\setup.ps1"
+    # only the ISO made with the third zip has the Calculator: its setup.ps1 is the first one with the still text cursor
+    if (-not (Test-Path -LiteralPath $sp) -or -not (Select-String -LiteralPath $sp -SimpleMatch 'CursorBlinkRate' -Quiet)) {
+        Write-Host 'This ISO is older than the one with the Calculator. Leave only the newest Portuguese ISO in the folder and run this again.' -ForegroundColor Red
+        Remove-Item $Work -Recurse -Force; exit 1
+    }
+    Copy-Item "$PSScriptRoot\setup.ps1" $sp -Force
+    if ((Get-FileHash -LiteralPath $sp).Hash -ne (Get-FileHash -LiteralPath "$PSScriptRoot\setup.ps1").Hash) { throw "Could not replace $sp" }
+    Write-Host '[2/2] setup.ps1 changed. The Windows image stays the same.' -ForegroundColor Green
+    FazerIso
+    Remove-Item $Work -Recurse -Force
+    Write-Host "`nDONE! New ISO: $Saida" -ForegroundColor Green
+    exit
+}
 if ($Portugues) {
     CopiarDoFivemOs $isoFivem $src
     Write-Host "  Scripts and answers of the installation: from $(Split-Path $isoFivem -Leaf), now in Portuguese" -ForegroundColor Green
@@ -694,9 +733,10 @@ foreach ($e in Get-WindowsImage -ImagePath $wim) {
         }
         # 1) Start menu and search (same as the fix)
         RegX 'delete "HKLM\ISO_SW\Policies\Microsoft\Windows\AppPrivacy" /v LetAppsRunInBackground /f'
-        # Background apps: main switch OFF (by request). The Start search has its own switch
-        # (BackgroundAppGlobalToggle), which stays on so that the search keeps working.
-        RegX "add `"$cv\BackgroundAccessApplications`" /v GlobalUserDisabled /t REG_DWORD /d 1 /f"
+        # Background apps: main switch ON, the Windows default. The Start search updates its list of apps with background
+        # tasks (AppProviderTask): with the switch off it did not find what was installed later. The apps of the ISO are
+        # turned off one by one by FiveMExtras.
+        RegX "add `"$cv\BackgroundAccessApplications`" /v GlobalUserDisabled /t REG_DWORD /d 0 /f"
         RegX "add `"$cv\Search`" /v BackgroundAppGlobalToggle /t REG_DWORD /d 1 /f"
         RegX "add `"$cv\Search`" /v BingSearchEnabled /t REG_DWORD /d 0 /f"
         RegX "add `"$D\Software\Policies\Microsoft\Windows\Explorer`" /v DisableSearchBoxSuggestions /t REG_DWORD /d 1 /f"
@@ -847,9 +887,9 @@ foreach ($e in Get-WindowsImage -ImagePath $wim) {
                         (Get-ItemProperty 'HKLM:\ISO_SYS\ControlSet001\Services\WSearch' -ErrorAction SilentlyContinue).Start -eq 2 }
                Reg  = @('add "HKLM\ISO_SYS\ControlSet001\Services\WSearch" /v Start /t REG_DWORD /d 2 /f',
                         'add "HKLM\ISO_SYS\ControlSet001\Services\WSearch" /v DelayedAutostart /t REG_DWORD /d 1 /f') },
-            @{ Nome = 'background apps off'
-               Ok   = { (Get-ItemProperty 'HKLM:\ISO_DEF\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications' -ErrorAction SilentlyContinue).GlobalUserDisabled -eq 1 }
-               Reg  = @("add `"$cv\BackgroundAccessApplications`" /v GlobalUserDisabled /t REG_DWORD /d 1 /f") },
+            @{ Nome = 'list of apps of the search'
+               Ok   = { (Get-ItemProperty 'HKLM:\ISO_DEF\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications' -ErrorAction SilentlyContinue).GlobalUserDisabled -eq 0 }
+               Reg  = @("add `"$cv\BackgroundAccessApplications`" /v GlobalUserDisabled /t REG_DWORD /d 0 /f") },
             @{ Nome  = "Edge and Edge Update out (registry: $($edgeAchados.Count) items)"
                Ok    = { -not @(RestosEdge).Count }
                Reg   = @(RestosEdge)
@@ -1163,9 +1203,7 @@ if ($srcMenos) { Write-Host ('  sources folder of the ISO: {0:N0} MB less (boot.
 
 # ---------- 4) Make the new ISO (boot BIOS + UEFI, same as the original) ----------
 Write-Host "`n[4/4] Making $Saida ..." -ForegroundColor Cyan
-$boot = if (Test-Path "$src\boot\etfsboot.com") { "2#p0,e,b$src\boot\etfsboot.com#pEF,e,b$src\efi\microsoft\boot\efisys.bin" } else { "1#pEF,e,b$src\efi\microsoft\boot\efisys.bin" }
-& $oscdimg -m -o -u2 -udfver102 "-l$rotulo" "-bootdata:$boot" $src $Saida
-if ($LASTEXITCODE -ne 0) { throw 'oscdimg failed' }
+FazerIso
 
 Remove-Item $Work -Recurse -Force
 Write-Host "`nDONE! New ISO: $Saida" -ForegroundColor Green

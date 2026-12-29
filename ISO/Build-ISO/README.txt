@@ -35,11 +35,11 @@ show up there: "pronto" = done, "AVISO" = warning.
 5) Taskbar without the "Meet Now" button and without the search button/box (search still works: open
    Start and type)
 6) Wallpaper: solid black
-7) Background apps: main switch OFF (by request). No app runs in the background, not even the ones
-   you install later. The Start search has its own switch in the registry, which stays on so that it
-   keeps working. Camera at the Windows default (item 58).
-   In the VM, check that the Start search and Win+Shift+S still work. If one of them stops, the way
-   back is to turn the main switch on and turn the apps off one by one.
+7) Background apps: off one by one for the apps that come in the ISO. The main switch is ON again
+   (Windows default): it was off up to v4, and then the Start search did not find the apps installed
+   after the first login, because it updates its list with background tasks. Store apps installed
+   later can run in the background; normal programs never depended on this. Camera at the Windows
+   default (item 58). For a Windows already installed: Fixes-and-tests\Fix Start search.bat.
 8) Programs: each one is installed only ONCE:
    - Visual C++ 2015-2022: SetupComplete of the ISO (before the first login)
    - 7-Zip, K-Lite (Media Player Classic), Chrome, Steam, Discord and Rockstar Games Launcher:
@@ -810,6 +810,11 @@ show up there: "pronto" = done, "AVISO" = warning.
 
 94) Text cursor without blinking (by request): "None" in Control Panel > Keyboard > "Cursor blink
   rate" (CursorBlinkRate = -1). Set on the first login.
+95) Start search finds every app (by request; the cause is in item 7). Besides the switch, the list
+  made during the installation is deleted once, at the login after the restart, and Windows makes a
+  new one. Update-Portuguese-ISO.bat puts only setup.ps1, with this fix, in the newest
+  "Fivem OS v4 PT-BR (N).iso" (the one with the Calculator, item 93) and makes the next number next
+  to it. The Windows image inside stays the same, so it takes little time.
 
 
 WHAT WENT IN (Renan Filg v10.5.6 + GGOS 0.9.4 + Memory.7z)
@@ -845,7 +850,8 @@ CONFLICTS FOUND AND HOW THEY WERE SOLVED
 ----------------------------------------
 - Renan v10 turns off "background apps" (LetAppsRunInBackground=2, GlobalUserDisabled=1,
   BackgroundAppGlobalToggle=0). The policy (=2) and the search switch (=0) BREAK the Start menu
-  search. -> Only the main switch went in, off (GlobalUserDisabled=1, item 7).
+  search, and the main switch (=1) stops its list of apps from being updated. -> None went in
+  (item 7).
 - Renan v10 turns on "Memory Integrity" (HVCI) and at the same time turns off the hypervisor in
   bcdedit. The two do not work together, and HVCI lowers FPS. -> HVCI NOT applied.
 - Renan v10 turns off the "fullscreen optimizations" of the whole Windows

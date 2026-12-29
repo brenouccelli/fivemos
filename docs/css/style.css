@@ -73,6 +73,9 @@ body {
   font: 16px/1.6 Inter, "Segoe UI", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  /* Clicking and dragging does not select the texts and icons */
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 main {
@@ -757,7 +760,7 @@ body:has(.cube) {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: var(--button) url(../img/arrow.svg?v=22) center / 20px no-repeat;
+  background: var(--button) url(../img/arrow.svg?v=23) center / 20px no-repeat;
   transition: background-color .2s;
 }
 
@@ -1342,7 +1345,7 @@ body:has(.cube) {
   content: "";
   width: 24px;
   height: 24px;
-  background: url(../img/done.svg?v=22) center / contain no-repeat;
+  background: url(../img/done.svg?v=23) center / contain no-repeat;
   clip-path: inset(0 100% 0 0);
   transition: clip-path .25s .1s;
 }

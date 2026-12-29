@@ -11,8 +11,9 @@
 $buildCerta = '3803'   # the image says 19041 and 3803 for 19045.3803
 
 # 1) Parts of Windows that go out ("optional features" of Settings). Language.* in any language of the image.
+#    Language.TextToSpeech stays, by request: it is the voice Maria, in Portuguese (v4 has only Zira, in English).
 $capacidadesSaem = 'App.StepsRecorder', 'App.Support.QuickAssist', 'Browser.InternetExplorer', 'Hello.Face.18967', 'Hello.Face.Migration.18967',
-    'Language.Handwriting', 'Language.OCR', 'Language.Speech', 'Language.TextToSpeech', 'MathRecognizer', 'Media.WindowsMediaPlayer',
+    'Language.Handwriting', 'Language.OCR', 'Language.Speech', 'MathRecognizer', 'Media.WindowsMediaPlayer',
     'Microsoft.Windows.MSPaint', 'Microsoft.Windows.PowerShell.ISE', 'Microsoft.Windows.WordPad', 'OneCoreUAP.OneSync', 'OpenSSH.Client',
     'Print.Fax.Scan', 'Print.Management.Console'
 # 2) Features turned off. Only these 9, which v4 has off: turning off others (Hyper-V, WSL...) left pending removals, and
@@ -113,7 +114,7 @@ function Capacidades($raiz) { @(Get-WindowsCapability -Path $raiz -LimitAccess -
 # A name of a capability is like Language.OCR~~~pt-BR~0.0.1.0
 function CapacidadesQueSaem($raiz) { @(Capacidades $raiz | Where-Object { $capacidadesSaem -contains ($_ -split '~')[0] }) }
 function PrimeiroCorte($raiz) {
-    Write-Host '  First slimming: parts of Windows out (Media Player, Paint, WordPad, Internet Explorer, fax, speech...). It takes a while...' -ForegroundColor Cyan
+    Write-Host '  First slimming: parts of Windows out (Media Player, Paint, WordPad, Internet Explorer, fax...). It takes a while...' -ForegroundColor Cyan
     $saem = CapacidadesQueSaem $raiz
     if (-not $saem.Count) { throw 'Could not read the list of parts of the Portuguese image' }
     foreach ($c in $saem) {
@@ -230,7 +231,7 @@ function EsvaziarWinSxS($raiz) {
 
 # ---------- Registry ----------
 # What the English base already had before build-iso.ps1, taken from the registry of v4. What build-iso.ps1 writes by
-# itself is not here. Format: hive, key, value, type (D = number, S = text, B = binary), data
+# itself is not here. The last two are not from v4: Maria as the default voice. Format: hive, key, value, type (D = number, S = text, B = binary), data
 $registroPortugues = @'
 SYS|ControlSet001\Control\GraphicsDrivers|HwSchMode|D|2
 SYS|ControlSet001\Services\diagsvc|Start|D|4
@@ -315,6 +316,8 @@ DEF|Software\Microsoft\Windows\CurrentVersion\Themes\Personalize|EnableTranspare
 DEF|Software\Microsoft\Windows\CurrentVersion\UserProfileEngagement|ScoobeSystemSettingEnabled|D|0
 DEF|Software\Policies\Microsoft\Windows\WindowsCopilot|TurnOffWindowsCopilot|D|1
 DEF|System\GameConfigStore|GameDVR_Enabled|D|0
+DEF|Software\Microsoft\Speech\Voices|DefaultTokenId|S|HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Speech\Voices\Tokens\TTS_MS_PT-BR_MARIA_11.0
+DEF|Software\Microsoft\Speech_OneCore\Voices|DefaultTokenId|S|HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Speech_OneCore\Voices\Tokens\MSTTS_V110_ptBR_MariaM
 '@
 function ItensRegistro {
     foreach ($l in ($registroPortugues -split "`r?`n")) {
@@ -376,4 +379,5 @@ function ConferirPortugues($raiz) {
         $a = @(Get-AppxProvisionedPackage -Path $raiz -ErrorAction Stop | Where-Object { $_.DisplayName -notmatch 'VCLibs' } | ForEach-Object { $_.DisplayName })
         if ($a.Count) { "Store apps still there: $($a -join ', ')" }
     } catch { "could not check the Store apps ($($_.Exception.Message))" }
+    if (-not (Test-Path -LiteralPath "$raiz\Windows\Speech_OneCore\Engines\TTS\pt-BR\M1046Maria.APM")) { 'the voice Maria is missing (the voice of Windows would be the English one)' }
 }

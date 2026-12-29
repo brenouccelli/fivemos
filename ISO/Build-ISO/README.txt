@@ -788,7 +788,7 @@ show up there: "pronto" = done, "AVISO" = warning.
   original ISO of Microsoft in Portuguese, because the English one cannot change its language without
   mixing old files. The build is the same (19045.3803); with another one it stops.
   - The first slimming, which the English ISO had before Build-ISO existed, is done again from lists
-    taken by comparing the original English ISO with v4: 18 parts of Windows, 9 features, all the
+    taken by comparing the original English ISO with v4: 17 parts of Windows, 9 features, all the
     Store apps, the folders of WinSxS that only updates use and 83 registry values. After it, the
     same steps as always. The lists are in portuguese.ps1.
   - From "Fivem OS v4.iso" come the scripts and the answers of the installation, now with the
@@ -798,7 +798,8 @@ show up there: "pronto" = done, "AVISO" = warning.
     Remote Desktop Connection.
   - At the end it compares the image with v4 and shows a yellow NOTE for each difference. If some
     removal stays pending, it stops, because that ISO would not install.
-  - The voice of Windows stays the one of v4 (Zira, in English): /tts reads with it.
+  - The voice of Windows is Maria, in Portuguese (by request), and it is the default one: /tts reads
+    with it. v4 in English has only Zira. It takes about 43 MB of disk and no RAM while it is quiet.
   - Not tested in a real Windows yet: test it in a virtual machine first.
 
 

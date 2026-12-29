@@ -760,7 +760,7 @@ body:has(.cube) {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: var(--button) url(../img/arrow.svg?v=23) center / 20px no-repeat;
+  background: var(--button) url(../img/arrow.svg?v=24) center / 20px no-repeat;
   transition: background-color .2s;
 }
 
@@ -1345,7 +1345,7 @@ body:has(.cube) {
   content: "";
   width: 24px;
   height: 24px;
-  background: url(../img/done.svg?v=23) center / contain no-repeat;
+  background: url(../img/done.svg?v=24) center / contain no-repeat;
   clip-path: inset(0 100% 0 0);
   transition: clip-path .25s .1s;
 }
@@ -1630,6 +1630,80 @@ body:has(.cube) {
   }
 }
 
+/* Computer: the side menu is always open, on the left from top to bottom, with the logo above it. No button, no X, no
+   little arrows, and without GitHub and Discord, which are already in the header. The page not found has no menu */
+@supports selector(:has(a)) {
+  @media (min-width: 1024px) {
+    body:has(.menu) {
+      --side: 248px;
+      padding-left: var(--side);
+    }
+
+    .menu,
+    .menu:popover-open {
+      display: block;
+      inset: 0 auto 0 0;
+      width: var(--side);
+      padding-top: 64px;
+      border-top: 0;
+      border-right: 1px solid var(--line);
+      background: var(--background);
+      view-transition-name: menu;
+    }
+
+    .menu .menu-panel {
+      width: 100%;
+      border-right: 0;
+      opacity: 1;
+      transform: none;
+      transition: none;
+      /* The wheel over the menu still scrolls the page */
+      overscroll-behavior: auto;
+    }
+
+    .menu ul {
+      padding-top: 12px;
+    }
+
+    .menu li + li a::after {
+      content: none;
+    }
+
+    .menu-backdrop,
+    .menu-header,
+    .menu-socials,
+    .btn-menu {
+      display: none;
+    }
+
+    .header:has(+ .menu) {
+      z-index: 2;
+    }
+
+    .header:has(+ .menu) .content {
+      justify-content: flex-end;
+    }
+
+    .header:has(+ .menu) .brand {
+      position: fixed;
+      top: 14px;
+      left: 20px;
+      view-transition-name: brand;
+    }
+
+    /* The title and the light of the cube follow the space that is left */
+    body:has(.menu) .home h1 {
+      font-size: min(7.4vw - 22px, 92px);
+    }
+
+    body:has(.menu):has(.cube) {
+      background-image: radial-gradient(
+        620px 520px at min(73.75% + 62px, 50% + 422px) calc(58px + clamp(24px, 5vw, 56px) + var(--cube) / 2),
+        #3b3b3b, #2a2a2a 42%, var(--background));
+    }
+  }
+}
+
 /* Narrow phone: the other language goes to the side menu */
 @media (max-width: 359px) {
   .btn-lang {
@@ -1681,6 +1755,11 @@ h1 {
 
 .arrived .row {
   animation: none;
+}
+
+/* The cube flies in front of the side menu */
+::view-transition-group(cube) {
+  z-index: 1;
 }
 
 ::view-transition-old(title),

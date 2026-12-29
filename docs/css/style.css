@@ -760,7 +760,7 @@ body:has(.cube) {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: var(--button) url(../img/arrow.svg?v=27) center / 20px no-repeat;
+  background: var(--button) url(../img/arrow.svg?v=28) center / 20px no-repeat;
   transition: background-color .2s;
 }
 
@@ -1368,7 +1368,7 @@ main:has(#windows-11:checked) img.windows-11 {
   content: "";
   width: 24px;
   height: 24px;
-  background: url(../img/done.svg?v=27) center / contain no-repeat;
+  background: url(../img/done.svg?v=28) center / contain no-repeat;
   clip-path: inset(0 100% 0 0);
   transition: clip-path .25s .1s;
 }

@@ -182,6 +182,9 @@ a {
 
 /* ===== Header ===== */
 .header {
+  /* The plates of the cube pass behind the buttons */
+  position: relative;
+  z-index: 1;
   padding-top: 14px;
   padding-bottom: 0;
   color: #fff;
@@ -534,6 +537,7 @@ a {
   justify-self: center;
   height: var(--cube);
   overflow: visible;
+  cursor: pointer;
   /* A finger to the side turns the cube (js/script.js); up and down still scrolls the page */
   touch-action: pan-y;
   -webkit-user-select: none;
@@ -554,11 +558,7 @@ body:has(.cube) {
   text-wrap: balance;
 }
 
-/* Page not found: the cube comes apart, and there is a button for each language */
-.apart path {
-  transform: translate(calc(var(--x) * 9px), calc(var(--y) * 9px));
-}
-
+/* Page not found: a button for each language */
 .ways {
   display: flex;
   gap: 12px;
@@ -757,7 +757,7 @@ body:has(.cube) {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: var(--button) url(../img/arrow.svg?v=20) center / 20px no-repeat;
+  background: var(--button) url(../img/arrow.svg?v=21) center / 20px no-repeat;
   transition: background-color .2s;
 }
 
@@ -1289,7 +1289,7 @@ body:has(.cube) {
   content: "";
   width: 24px;
   height: 24px;
-  background: url(../img/done.svg?v=20) center / contain no-repeat;
+  background: url(../img/done.svg?v=21) center / contain no-repeat;
   clip-path: inset(0 100% 0 0);
   transition: clip-path .25s .1s;
 }
@@ -1595,24 +1595,46 @@ body:has(.cube) {
 }
 
 /* ===== From one page to the next =====
-   The header stays still and the rest fades. Browsers that do not know this change pages as always */
-@view-transition {
-  navigation: auto;
-}
-
+   The header stays still and the rest fades. Browsers that do not know this change pages as always. It is turned on in
+   the <head> of each page (@view-transition), because the browser decides before this file arrives */
 .header {
   view-transition-name: header;
 }
 
-::view-transition-group(*),
 ::view-transition-old(*),
 ::view-transition-new(*) {
   animation-duration: .22s;
 }
 
+/* The big cube flies to the logo of the header, and back, and the title goes from one page to the other. The icons of the
+   shortcuts fly to their lines: they have the same view-transition-name on both pages, in the HTML */
+.cube,
+body:not(:has(.cube)) .brand img {
+  view-transition-name: cube;
+}
+
+h1 {
+  view-transition-name: title;
+}
+
+::view-transition-group(*) {
+  animation-duration: .55s;
+  animation-timing-function: cubic-bezier(.3, 0, .1, 1);
+}
+
+.arrived .row {
+  animation: none;
+}
+
+::view-transition-old(title),
+::view-transition-new(title) {
+  width: auto;
+  height: 100%;
+}
+
 /* ===== Animations =====
    When the page opens, each part rises and appears, one after another. --order is its turn */
-h1,
+.home h1,
 .tagline,
 .btn-download,
 .page .btn-github,
@@ -1680,28 +1702,62 @@ h1,
 :is(.row, .shortcut, .steps li, .menu li):nth-child(13) { --n: 12; }
 :is(.row, .shortcut, .steps li, .menu li):nth-child(14) { --n: 13; }
 
-/* The big cube: each part comes from its own side and they fit together. --x and --y say the side */
-.cube path {
-  --x: -4;
-  --y: 2.3;
-  animation: fit .8s cubic-bezier(.3, 1.3, .5, 1) calc(.1s + var(--order, 0) * 120ms) backwards;
+/* The big cube waits for js/script.js, which brings its plates in. Without the script it appears by itself */
+@media (scripting: enabled) {
+  .cube:not(.ready) {
+    animation: appear 3s backwards;
+  }
 }
 
-.cube path:nth-of-type(2) {
-  --x: 4;
-  --order: 1;
+@keyframes appear {
+  0%, 99% {
+    opacity: 0;
+  }
 }
 
-.cube path:nth-of-type(3) {
-  --x: 0;
-  --y: -3.4;
-  --order: 2;
+/* The name, letter by letter */
+.letters {
+  animation: none;
 }
 
-@keyframes fit {
+.letters span {
+  display: inline-block;
+  white-space: pre;
+  animation: letter .7s cubic-bezier(.2, .9, .25, 1) calc(.25s + var(--letter) * 45ms) backwards;
+}
+
+@keyframes letter {
   from {
     opacity: 0;
-    transform: translate(calc(var(--x) * var(--rise)), calc(var(--y) * var(--rise)));
+    transform: translateY(.55em) rotate(8deg);
+  }
+}
+
+/* The setup window restarting */
+.window .restart {
+  animation: restart 1.15s backwards;
+}
+
+@keyframes restart {
+  0% {
+    transform: none;
+    filter: none;
+  }
+
+  22% {
+    transform: scale(1, .012);
+    filter: brightness(3);
+  }
+
+  40%, 68% {
+    transform: scale(0, .012);
+    filter: brightness(3);
+  }
+
+  69% {
+    opacity: 0;
+    transform: none;
+    filter: none;
   }
 }
 
@@ -1851,10 +1907,6 @@ h1,
    For people who turn animations off on their device: everything appears in place, without sliding, hopping or growing.
    Fivem OS leaves the Windows animations off, and Chrome tells the sites about it. */
 @media (prefers-reduced-motion: reduce) {
-  @view-transition {
-    navigation: none;
-  }
-
   :root {
     --rise: 0px;
     --move: 0px;

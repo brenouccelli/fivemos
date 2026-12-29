@@ -3,7 +3,7 @@
 title Fivem OS - Enable AutoPlay
 set "BAT=%~f0"
 fltmc >nul 2>&1 || (
-    powershell -NoProfile -Command "$q=[char]34; Start-Process cmd.exe ('/c '+$q+$q+$env:BAT+$q+$q) -Verb RunAs" || (echo  You need to click Yes when Windows asks for permission.& pause)
+    powershell -NoProfile -Command "$q=[char]34; Start-Process cmd.exe ('/c '+$q+$q+$env:BAT+$q+$q) -Verb RunAs" || (echo  You need to click Sim/Yes when Windows asks for permission.& pause)
     exit /b
 )
 set "failed="

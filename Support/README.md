@@ -5,7 +5,7 @@
 ## How to use
 
 1. **Download the file.** Open the folder, select the file and use the **Download raw file** arrow. Each file works independently.
-2. **Run the file.** Double-click it. If Windows asks for confirmation, select **Run** and then **Yes** to run it as administrator.
+2. **Run the file.** Double-click it. If Windows asks for confirmation, select **Executar** (Run) and then **Sim** (Yes) to run it as administrator.
 3. **Restart the PC.** UAC takes effect immediately and does not require a restart. For exclusive fullscreen, only the game needs to be restarted.
 
 To revert, run the other file of the same folder.

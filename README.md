@@ -12,7 +12,7 @@
 
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/size.png"><img src="images/icons/light/size.png" width="20" height="20" align="absmiddle" alt=""></picture> 1.5 GB &nbsp;&nbsp;
-  <picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/windows.png"><img src="images/icons/light/windows.png" width="20" height="20" align="absmiddle" alt=""></picture> Windows 10 22H2, 64-bit, in English
+  <picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/windows.png"><img src="images/icons/light/windows.png" width="20" height="20" align="absmiddle" alt=""></picture> Windows 10 22H2, 64-bit, in Brazilian Portuguese
 </p>
 
 <p align="center">
@@ -61,7 +61,7 @@ On the first login, the setup window installs the programs, applies the tweaks a
   <tr>
     <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/page-file.png"><img src="images/icons/light/page-file.png" width="32" height="32" alt=""></picture><br>Page file based on the RAM</td>
     <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/competitive.png"><img src="images/icons/light/competitive.png" width="32" height="32" alt=""></picture><br>Competitive mode, offered after the installation</td>
-    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/right-click.png"><img src="images/icons/light/right-click.png" width="32" height="32" alt=""></picture><br>Right-click menu to clear the RAM and restart Explorer</td>
+    <td width="33%" align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/right-click.png"><img src="images/icons/light/right-click.png" width="32" height="32" alt=""></picture><br>Right-click menu to clear the RAM, delete temporary files and restart Explorer</td>
   </tr>
   <tr><th colspan="3" align="left">Not included</th></tr>
   <tr>
@@ -76,7 +76,7 @@ On the first login, the setup window installs the programs, applies the tweaks a
   </tr>
 </table>
 
-FiveM, Rockstar Games Launcher, Steam, Discord, Chrome and Spotify Lite are downloaded on the first login, which requires an internet connection. The other programs are included in the ISO. Bluetooth, Wi-Fi, controllers and the Start search work normally.
+FiveM, Rockstar Games Launcher, Steam, Discord, Chrome and Spotify Lite are downloaded on the first login, which requires an internet connection. The other programs and the Windows Calculator are included in the ISO. Bluetooth, Wi-Fi, controllers and the Start search work normally.
 
 ## Installation
 

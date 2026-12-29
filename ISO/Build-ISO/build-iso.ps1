@@ -64,7 +64,7 @@ if ($Portugues) {
     }
 }
 # files of FiveMExtras that changed since the image was made: they go loose in the ISO and setup.ps1 puts them in place
-$soltos = 'choice.ps1', 'tasks.ps1', 'first-login.ps1', 'cleanup.cmd'
+$soltos = 'choice.ps1', 'tasks.ps1', 'first-login.ps1', 'cleanup.cmd', 'quiet.vbs'
 if ($SoSetup) {
     foreach ($n in $soltos) { if (-not (Test-Path "$PSScriptRoot\FiveMExtras\$n")) { Write-Host "FiveMExtras\$n is missing: extract the whole zip." -ForegroundColor Red; exit 1 } }
     . "$PSScriptRoot\portuguese.ps1"

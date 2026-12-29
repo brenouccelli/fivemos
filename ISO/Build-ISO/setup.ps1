@@ -851,7 +851,10 @@ Set-ItemProperty $bg GlobalUserDisabled 0 -Type DWord
 # first-login.ps1 does it, and also takes Documents and Videos out of Quick access (by request; optional).
 if (Test-Path "$pasta\first-login.ps1") {
     $ro = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\RunOnce'; Chave $ro
-    Set-ItemProperty $ro 'FivemOSPrimeiroLogin' "powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$pasta\first-login.ps1`""
+    # through quiet.vbs, without a window on the screen
+    $qv = "$env:SystemRoot\FiveMApps\quiet.vbs"
+    if ((Test-Path $qv) -and (Select-String -LiteralPath $qv -SimpleMatch 'Case "first"' -Quiet)) { Set-ItemProperty $ro 'FivemOSPrimeiroLogin' "$env:SystemRoot\System32\wscript.exe //B //Nologo $qv first" }
+    else { Set-ItemProperty $ro 'FivemOSPrimeiroLogin' "powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$pasta\first-login.ps1`"" }
 } else { Write-Host 'AVISO: faltou o first-login.ps1' -ForegroundColor Yellow }
 # The choice window opens faster when what it compiles is already done
 if (Test-Path "$env:SystemRoot\FiveMApps\choice.ps1") { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:SystemRoot\FiveMApps\choice.ps1" -Preparar }

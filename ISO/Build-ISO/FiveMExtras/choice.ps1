@@ -4,6 +4,8 @@
 #   1 (recommended)  turns them back on, the same as in a normal Windows, and restarts the PC once, so that they start
 #                    together with Windows
 #   2                leaves them off, the way the ISO comes: nothing changes
+# At the top it also asks which keyboard the PC has (by request): Brazilian (ABNT2, how the ISO comes) or American (the 60%
+# ones, without the letter c with a cedilla). The answer is applied together with 1 or 2.
 # SysMain and Prefetch already come on, whatever is chosen (extras.cmd); option 1 only makes sure of them.
 # Closed without a choice, nothing changes and it asks again on the next login. After the choice, it does not come back:
 # to switch later, there is Support\Competitive mode (the two .bat files do the same as this window).
@@ -46,6 +48,36 @@ function Ativar {
     if (Test-Path $rb) { Set-ItemProperty $rb -Name Start -Value 1 -Type DWord }
     if ((Get-ItemProperty $pf).EnablePrefetcher -eq 3) { Log 'Prefetch: ligado' } else { $falta += 'Prefetch'; Log 'AVISO: Prefetch: nao ligou' }
     return $falta
+}
+
+# American keyboard: Windows stays in the same language, only the layout of the keys changes (with English as the language,
+# as a .reg of Preload 00000409 does, Chrome and other programs could open in English). It counts right away for what is
+# opened from now on. Without the module of Windows, the registry does it, and it counts after a restart.
+function TecladoUS {
+    $lcid = '0416'
+    try {
+        $l = Get-WinUserLanguageList -ErrorAction Stop
+        if ("$($l[0].InputMethodTips[0])" -match '^([0-9A-Fa-f]{4}):') { $lcid = $Matches[1] }
+        $dica = "${lcid}:00000409"
+        $l[0].InputMethodTips.Clear()
+        $l[0].InputMethodTips.Add($dica)
+        Set-WinUserLanguageList $l -Force -ErrorAction Stop -WarningAction SilentlyContinue
+        if (@((Get-WinUserLanguageList)[0].InputMethodTips) -notcontains $dica) { throw 'o Windows nao guardou' }
+        Log "Teclado: americano ($dica)"
+        $raizes = @('Registry::HKEY_USERS\.DEFAULT')
+    } catch {
+        Log "Teclado: americano, pelo registro ($($_.Exception.Message))"
+        $raizes = 'HKCU:', 'Registry::HKEY_USERS\.DEFAULT'
+    }
+    # (.DEFAULT is the login screen: a password with symbols has to be typed with the same keys)
+    foreach ($r in $raizes) {
+        foreach ($k in 'Preload', 'Substitutes') {
+            Remove-Item "$r\Keyboard Layout\$k" -Recurse -Force
+            New-Item "$r\Keyboard Layout\$k" -Force | Out-Null
+        }
+        Set-ItemProperty "$r\Keyboard Layout\Preload" -Name '1' -Value "0000$lcid" -Type String
+        if ($lcid -ne '0409') { Set-ItemProperty "$r\Keyboard Layout\Substitutes" -Name "0000$lcid" -Value '00000409' -Type String }
+    }
 }
 
 # ------------------------------------------------------------------ Window
@@ -120,7 +152,42 @@ function Ajustar {
     $f.Location = New-Object Drawing.Point(($a.X + [int](($a.Width - $f.Width) / 2)), ($a.Y + [int](($a.Height - $f.Height) / 2)))
 }
 
-Texto 'Você joga FiveM competitivamente?' 28 'Segoe UI Light' 20 255
+# Keyboard: two buttons side by side, and the one that counts has a border
+$script:us = $false
+Texto 'Qual é o seu teclado?' 24 'Segoe UI' 11 255
+$script:y += 10
+$teclas = foreach ($i in 0, 1) {
+    $b = New-Object Windows.Forms.Button
+    $b.UseMnemonic = $false
+    $b.TabStop = $false
+    $b.FlatStyle = [Windows.Forms.FlatStyle]::Flat
+    $b.FlatAppearance.MouseOverBackColor = Cor 64
+    $b.FlatAppearance.MouseDownBackColor = Cor 64
+    $b.BackColor = Cor 48
+    $b.Font = New-Object Drawing.Font('Segoe UI', 10)
+    $b.Cursor = [Windows.Forms.Cursors]::Hand
+    $b.Text = ('Brasileiro (ABNT2, com Ç)', 'Americano (60%, sem Ç)')[$i]
+    $b.Size = New-Object Drawing.Size((($util - 12) / 2), 40)
+    $b.Location = New-Object Drawing.Point(($margem + $i * (($util - 12) / 2 + 12)), $script:y)
+    $f.Controls.Add($b)
+    $b
+}
+$script:y += 40
+function MarcarTeclado([bool]$us) {
+    $script:us = $us
+    foreach ($i in 0, 1) {
+        $sim = ($i -eq 1) -eq $us
+        $teclas[$i].FlatAppearance.BorderSize = [int]$sim
+        $teclas[$i].FlatAppearance.BorderColor = Cor 255
+        $teclas[$i].ForeColor = Cor $(if ($sim) { 255 } else { 160 })
+    }
+    $f.ActiveControl = $null
+}
+$teclas[0].Add_Click({ MarcarTeclado $false })
+$teclas[1].Add_Click({ MarcarTeclado $true })
+MarcarTeclado $false
+
+Texto 'Você joga FiveM competitivamente?' 24 'Segoe UI Light' 20 255
 Texto "Na telagem, o servidor geralmente confere se alguns serviços do Windows estão ligados.`nNo Fivem OS eles vêm desligados, e isso pode virar suspeita de hack ou ban." 10 'Segoe UI' 10 205
 $b1 = Botao '1    Ativar (recomendado)' 22 255 28 225
 Texto 'Liga os serviços de volta, como em um Windows comum. O PC reinicia uma vez.' 6 'Segoe UI' 9.5 160
@@ -137,10 +204,11 @@ $script:escolha = 0
 function Escolher([int]$n) {
     if ($script:escolha) { return }
     $script:escolha = $n
-    if ($n -eq 2) { $f.Close(); return }
-    foreach ($b in $b1, $b2) { $b.Enabled = $false }
+    if ($n -eq 2) { if ($script:us) { $f.UseWaitCursor = $true; TecladoUS }; $f.Close(); return }
+    foreach ($b in @($b1, $b2) + $teclas) { $b.Enabled = $false }
     $f.UseWaitCursor = $true
     $f.Refresh()
+    if ($script:us) { TecladoUS }
     Log 'Escolha 1: ligando os servicos'
     $falta = @(Ativar)
     $f.Controls.Clear(); $script:y = 0

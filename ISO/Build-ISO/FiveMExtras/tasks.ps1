@@ -62,6 +62,31 @@ try {
     "Limpar a RAM: tarefa `"$nome`" criada"
 } catch { "AVISO: a tarefa `"$nome`" nao foi criada: $($_.Exception.Message)" }
 
+# "Limpar arquivos temporarios" of the right-click menu (by request), below "Limpar a RAM": cleanup.cmd temp, as SYSTEM.
+# Only the click starts it, as in the RAM one. The menu itself comes from extras.cmd.
+$nome = 'FiveM OS Temp'
+try {
+    Register-ScheduledTask -TaskName $nome -Action (New-ScheduledTaskAction -Execute "$env:SystemRoot\System32\cmd.exe" -Argument "/c $fmApps\cleanup.cmd temp") -Principal (New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest) -Settings (New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -Priority 4 -ExecutionTimeLimit (New-TimeSpan -Minutes 15)) -Force -ErrorAction Stop | Out-Null
+    $agenda = New-Object -ComObject Schedule.Service
+    $agenda.Connect()
+    $agenda.GetFolder('\').GetTask($nome).SetSecurityDescriptor('D:(A;;FA;;;BA)(A;;FA;;;SY)(A;;GRGX;;;AU)', 0)
+    # between 01ram and 02explorer
+    $item = 'HKLM:\SOFTWARE\Classes\DesktopBackground\Shell\FivemOS\shell\01temp'
+    New-Item -Path "$item\command" -Force -ErrorAction Stop | Out-Null
+    Set-ItemProperty -Path $item -Name MUIVerb -Value "Limpar arquivos tempor$([char]0xE1)rios"
+    Set-ItemProperty -Path $item -Name Icon -Value "$env:SystemRoot\System32\cleanmgr.exe,0"
+    Set-Item -Path "$item\command" -Value "$env:SystemRoot\System32\wscript.exe //B //Nologo $fmApps\quiet.vbs temp"
+    "Limpar arquivos temporarios: tarefa `"$nome`" e item do menu criados"
+} catch { "AVISO: `"$nome`" nao foi criada: $($_.Exception.Message)" }
+
+# The blue PowerShell window that flashed at each login (by request): the task of ajustes-fps.ps1 runs in the user's
+# session, where "-WindowStyle Hidden" still shows the window for a moment. Through quiet.vbs it never shows up.
+try {
+    if (-not (Test-Path -LiteralPath "$fmApps\quiet.vbs") -or -not (Select-String -LiteralPath "$fmApps\quiet.vbs" -SimpleMatch 'Case "fps"' -Quiet)) { throw 'faltou o quiet.vbs novo' }
+    Set-ScheduledTask -TaskName 'WindowsUltraLite-AjustesFPS' -Action (New-ScheduledTaskAction -Execute "$env:SystemRoot\System32\wscript.exe" -Argument "//B //Nologo $fmApps\quiet.vbs fps") -ErrorAction Stop | Out-Null
+    'Ajustes de FPS no login: sem janela'
+} catch { "AVISO: os ajustes de FPS no login continuam com a janela: $($_.Exception.Message)" }
+
 # 0.5 ms timer (by request; timer.c explains it): opens FivemOS-Timer.exe with Windows, and it stays open. No time limit:
 # with the default one, Windows would close it after 3 days. On battery too, like the others. To turn it off: disable
 # this task in Task Scheduler and restart.

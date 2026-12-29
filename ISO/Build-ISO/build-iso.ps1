@@ -351,8 +351,23 @@ if (-not (Test-Path "$src\sources\install.*")) {
     exit 1
 }
 attrib -r "$src\*.*" /s /d | Out-Null
+# The name of the PC (by request), in the answers of the installation: Windows already starts with it, before the user and
+# the tasks are created
+function NomeDoPc($xml) {
+    if (-not (Test-Path -LiteralPath $xml)) { Write-Host '  NOTE: no autounattend.xml: the name of the PC stays random' -ForegroundColor Yellow; return }
+    $t = [IO.File]::ReadAllText($xml)
+    if ($t -match '<ComputerName>') { return }
+    $fase = '<settings pass="specialize">'
+    $n = $t.Replace($fase, $fase + "`r`n    <component name=`"Microsoft-Windows-Shell-Setup`" processorArchitecture=`"amd64`" publicKeyToken=`"31bf3856ad364e35`" language=`"neutral`" versionScope=`"nonSxS`">`r`n      <ComputerName>FIVEM-OS</ComputerName>`r`n    </component>")
+    $x = New-Object Xml.XmlDocument
+    try { $x.LoadXml($n) } catch { $n = $t }
+    if ($n -eq $t) { Write-Host '  NOTE: the name of the PC could not go into autounattend.xml: it stays random' -ForegroundColor Yellow; return }
+    [IO.File]::WriteAllText($xml, $n, (New-Object Text.UTF8Encoding $false))
+    Write-Host '  Name of the PC: FIVEM-OS' -ForegroundColor Green
+}
 # -SoSetup: changes setup.ps1 and goes straight to making the ISO
 if ($SoSetup) {
+    NomeDoPc "$src\autounattend.xml"
     $sp = "$src\sources\`$OEM`$\`$`$\Setup\Scripts\setup.ps1"
     # only the ISO made with the third zip has the Calculator: its setup.ps1 is the first one with the still text cursor
     if (-not (Test-Path -LiteralPath $sp) -or -not (Select-String -LiteralPath $sp -SimpleMatch 'CursorBlinkRate' -Quiet)) {
@@ -382,6 +397,7 @@ if ($Portugues) {
 
 # ---------- 2) Loose scripts in the ISO (e.g. sources\$OEM$) ----------
 Write-Host "[2/4] Scripts in the files of the ISO..." -ForegroundColor Cyan
+NomeDoPc "$src\autounattend.xml"
 DesfazerPrivacidade $src
 $total += Neutralizar $src
 

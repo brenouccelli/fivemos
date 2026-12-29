@@ -736,6 +736,55 @@ if (Test-Path $x) {
 # of the icon of the Store apps (Settings, NVIDIA Control Panel, Claude...)
 Set-ItemProperty $adv IconsOnly 0 -Type DWord
 
+# "Fivem OS" where the other optimized ISOs put their name (by request): owner and organization (winver), manufacturer and
+# model (Settings > System > About), the start menu of the PC and drive C:. The name of the PC (FIVEM-OS) comes from
+# autounattend.xml. ProductName and the edition stay as they are: programs and the activation read them.
+$nomeOs = 'Fivem OS'
+foreach ($k in 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows NT\CurrentVersion') {
+    foreach ($v in 'RegisteredOwner', 'RegisteredOrganization') { Set-ItemProperty $k $v $nomeOs -Type String }
+}
+$oem = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\OEMInformation'; Chave $oem
+foreach ($v in 'Manufacturer', 'Model') { Set-ItemProperty $oem $v $nomeOs -Type String }
+bcdedit /set "{current}" description $nomeOs 2>$null | Out-Null
+try { (New-Object IO.DriveInfo $env:SystemDrive).VolumeLabel = $nomeOs } catch { Write-Host "AVISO: o nome do disco nao mudou: $($_.Exception.Message)" -ForegroundColor Yellow }
+Write-Host "Nome: $nomeOs (PC: $env:COMPUTERNAME; disco: $((New-Object IO.DriveInfo $env:SystemDrive).VolumeLabel))"
+
+# "Network" out of the side panel of Explorer (by request). The key belongs to TrustedInstaller: it is opened with the
+# restore privilege of the administrator, which changes neither its owner nor its permissions. The first path is for
+# Explorer, the second one for the Open and Save windows of 32-bit programs. If it fails, the NonEnum policy hides it.
+$idRede = '{F02C1A0D-BE21-4350-88B0-7367FC96EF3C}'
+try {
+    Add-Type -ErrorAction Stop -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class FivemOSRegistro {
+    [DllImport("ntdll.dll")] static extern int RtlAdjustPrivilege(int privilege, bool enable, bool thread, out bool before);
+    [DllImport("advapi32.dll", CharSet = CharSet.Unicode)] static extern int RegCreateKeyExW(IntPtr root, string path, int reserved, string cls, int options, int access, IntPtr security, out IntPtr key, out int disposition);
+    [DllImport("advapi32.dll", CharSet = CharSet.Unicode)] static extern int RegSetValueExW(IntPtr key, string name, int reserved, int type, ref uint data, int size);
+    [DllImport("advapi32.dll")] static extern int RegCloseKey(IntPtr key);
+    // 0 = done; another number = error of Windows
+    public static int Dword(string path, string name, uint data) {
+        bool before; IntPtr key; int disposition;
+        int r = RtlAdjustPrivilege(18, true, false, out before);          // SeRestorePrivilege
+        if (r != 0) return r;
+        r = RegCreateKeyExW(new IntPtr(unchecked((int)0x80000002)), path, 0, null, 4, 0x20006, IntPtr.Zero, out key, out disposition);   // HKLM, REG_OPTION_BACKUP_RESTORE
+        if (r == 0) { r = RegSetValueExW(key, name, 0, 4, ref data, 4); RegCloseKey(key); }
+        if (!before) RtlAdjustPrivilege(18, false, false, out before);
+        return r;
+    }
+}
+'@
+    foreach ($c in 'SOFTWARE\Classes\CLSID', 'SOFTWARE\Classes\WOW6432Node\CLSID') {
+        $r = [FivemOSRegistro]::Dword("$c\$idRede\ShellFolder", 'Attributes', [Convert]::ToUInt32('b0940064', 16))
+        if ($r) { throw "erro $r em $c" }
+    }
+    Write-Host 'Explorador: Rede fora do painel lateral'
+} catch {
+    Write-Host "  (Rede: $($_.Exception.Message); indo pela politica)" -ForegroundColor DarkYellow
+    $ne = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\NonEnum'; Chave $ne
+    Set-ItemProperty $ne $idRede 1 -Type DWord
+}
+
 # 8) Remote Desktop Connection (mstsc, to control ANOTHER PC over the network; it is not for phones) out, by request.
 #    Windows' own uninstaller (the same as the Uninstall button in Apps & features). It runs as SYSTEM, in a Windows
 #    session that does not show on the screen: whatever it opens there, and the "restart to finish" notice, are closed

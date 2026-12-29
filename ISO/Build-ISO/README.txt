@@ -837,6 +837,13 @@ show up there: "pronto" = done, "AVISO" = warning.
   page is from 2023, with the orange icon, and only changes itself when it is opened. The first
   login now downloads the current one from FiveM's own server and checks its SHA-256. If that fails,
   the one from the download page stays (setup-log.txt says so).
+103) "Fivem OS" as the name (by request), where Renan's ISO puts its own: manufacturer and model in
+  Settings > System > About, owner and organization in winver, the start menu of the PC (msconfig
+  shows it), drive C: and the name of the PC (FIVEM-OS). The name and the edition of Windows itself
+  stay, because programs and the activation read them. Two PCs with this ISO on the same network
+  have the same name: to use shared folders between them, rename one of them.
+104) "Network" out of the side panel of File Explorer (by request), also in the Open and Save windows.
+  The internet and shared folders (\\PC\folder in the address bar) work as before.
 
 
 WHAT WENT IN (Renan Filg v10.5.6 + GGOS 0.9.4 + Memory.7z)
@@ -935,7 +942,6 @@ WHAT WAS LEFT OUT (and why)
   Windows default, off), the "Ultimate Performance" plan that deletes the other plans (promax stays,
   item 20), turning off "Remote Desktop Device Redirector Bus" (removed in v10), hiding 3 more pages
   of Settings (Focus Assist, Windows Update and Defender) and the ribbon of Explorer.
-- The name "RenanFilg"/"GGOS" in the boot menu and "Windows 10 [OTIMIZADO]" on drive C:.
 - Automatic NVIDIA profile (Low Latency Mode, V-Sync, shader cache etc.): use a .nip of your own
   (item 16).
 - HAGS ("Hardware-accelerated GPU scheduling") stays at the Windows default (off): it helps on some

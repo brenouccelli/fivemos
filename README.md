@@ -7,7 +7,7 @@
 <p align="center">Windows 10 optimized for FiveM</p>
 
 <p align="center">
-  <a href="https://drive.usercontent.google.com/download?id=1I3Vkp-dEAEKrYmGG7_65PwRHHmMM5pel&amp;export=download&amp;confirm=t"><img src="images/download.png" width="84" height="60" alt="Download"></a>
+  <a href="https://drive.usercontent.google.com/download?id=1vP9keBJFruuvZykryo172QsWSmGOOm1w&amp;export=download&amp;confirm=t"><img src="images/download.png" width="84" height="60" alt="Download"></a>
 </p>
 
 <p align="center">
@@ -85,7 +85,7 @@ FiveM, Rockstar Games Launcher, Steam, Discord, Chrome and Spotify Lite are down
 > - <picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/protections.png"><img src="images/icons/light/protections.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Protections disabled:** Spectre/Meltdown, SEHOP and CFG. Download mods and programs only from trusted sources.
 > - <picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/net.png"><img src="images/icons/light/net.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **.NET Framework 3.5 not included.** Required only by older programs.
 
-1. [<picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/download.png"><img src="images/icons/light/download.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Download the ISO.**](https://drive.usercontent.google.com/download?id=1I3Vkp-dEAEKrYmGG7_65PwRHHmMM5pel&export=download&confirm=t) The file is 1.5 GB.
+1. [<picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/download.png"><img src="images/icons/light/download.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Download the ISO.**](https://drive.usercontent.google.com/download?id=1vP9keBJFruuvZykryo172QsWSmGOOm1w&export=download&confirm=t) The file is 1.5 GB.
 2. <picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/usb.png"><img src="images/icons/light/usb.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Write it to a USB drive.** Use Rufus, with the Windows options unchecked, or Ventoy.
 3. <picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/install.png"><img src="images/icons/light/install.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Perform a clean install.** Boot the PC from the USB drive. The current Windows cannot be upgraded.
 4. <picture><source media="(prefers-color-scheme: dark)" srcset="images/icons/dark/login.png"><img src="images/icons/light/login.png" width="20" height="20" align="absmiddle" alt=""></picture>&nbsp; **Complete the first login.** With internet access, wait for the bar to reach 100%. After the automatic restart, choose whether to enable [competitive mode](Support/Competitive%20mode). Both windows are in Portuguese.

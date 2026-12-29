@@ -831,6 +831,10 @@ show up there: "pronto" = done, "AVISO" = warning.
   the original goes back (setup-log.txt says so).
 100) Calculator without an update stuck in Start: the tasks that ask for updates of the Store apps
   are off, like the service that does them (cleanup.cmd checks it at every boot).
+101) Icons of the Store apps in the Start search (Settings, NVIDIA Control Panel, Claude...): the
+  visual effects turned thumbnails off ("Show thumbnails instead of icons"), and the search then
+  showed the icon of a picture file for them. Thumbnails are on now, so folders with pictures and
+  videos show them too. For a Windows already installed: Fixes-and-tests\Fix Start search.bat.
 
 
 WHAT WENT IN (Renan Filg v10.5.6 + GGOS 0.9.4 + Memory.7z)

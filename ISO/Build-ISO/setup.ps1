@@ -701,6 +701,9 @@ if (Test-Path $x) {
     & "$env:SystemRoot\System32\cmd.exe" /c $x
     Write-Host 'FiveMExtras: terminou (log em C:\Windows\FiveMExtras-log.txt)'
 } else { Write-Host 'FiveMExtras: nao achei o extras.cmd (ja tinha rodado?)' -ForegroundColor Yellow }
+# Thumbnails on: with them off (the extras of older ISOs do it), the Start search shows the icon of a picture file in place
+# of the icon of the Store apps (Settings, NVIDIA Control Panel, Claude...)
+Set-ItemProperty $adv IconsOnly 0 -Type DWord
 
 # 8) Remote Desktop Connection (mstsc, to control ANOTHER PC over the network; it is not for phones) out, by request.
 #    Windows' own uninstaller (the same as the Uninstall button in Apps & features). It runs as SYSTEM, in a Windows

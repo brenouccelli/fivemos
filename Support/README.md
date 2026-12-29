@@ -1,6 +1,6 @@
 # Support
 
-`.bat` files to enable or disable Windows features on an installed Fivem OS. Each folder contains two files: **Enable** and **Disable**.
+`.bat` files to enable or disable Windows features on an installed Fivem OS. Each folder contains two files: **Enable** and **Disable**, or **Fix** and **Undo** in the folder of a game.
 
 ## How to use
 
@@ -18,6 +18,7 @@ To revert, run the other file of the same folder.
 | [Bluetooth](Bluetooth) | Bluetooth headphones, controllers, keyboards and mice | Yes |
 | [Competitive mode](Competitive%20mode) | The Windows services that FiveM servers usually check during a screen-share inspection | No (the window after the installation offers it) |
 | [Exclusive fullscreen](Exclusive%20fullscreen) | GTA&nbsp;V without FSO. When disabled, switching with Alt+Tab is faster | Yes |
+| [Fortnite](Fortnite) | Fix for when the game opens and closes: DirectX, Visual C++, its anticheat, the Windows protections and the page file | No |
 | [HDD and SSD](HDD%20and%20SSD) | SysMain and Prefetch, which speed up opening programs, mainly on a hard drive | Yes |
 | [Lanman Workstation](Lanman%20Workstation) | Access to shared folders on the local network | Yes |
 | [Microsoft Store and Xbox](Microsoft%20Store%20and%20Xbox) | The Store and the services of the Xbox app | No |
@@ -34,6 +35,7 @@ To revert, run the other file of the same folder.
 
 - **Page file:** on PCs with less than 32 GB of RAM, the game may close by itself on heavy servers when the page file is disabled.
 - **Competitive mode:** it changes PcaSvc, DPS, DiagTrack, DusmSvc and BAM. DPS is also used by Troubleshooting. The Enable file also makes sure that SysMain and Prefetch, used by HDD mode, are on. The last file run applies.
+- **Fortnite:** install the game before running the Fix file, which needs the internet and takes a few minutes. The Undo file returns the protections and the page file to how Fivem OS comes. DirectX, Visual C++ and the anticheat remain installed.
 - **Exclusive fullscreen:** FiveM undoes this setting when it opens. There, select *Full Screen (Exclusive)* in the graphics settings of the game.
 - **Printer:** the ISO does not include the Windows printer drivers. After enabling it, install the full driver, available on the manufacturer’s website. Some models may not be compatible.
 - **Microsoft Store and Xbox:** the Enable file downloads the Store and can take up to 10 minutes. These services use more RAM. Automatic Windows updates remain disabled. The Disable file removes the Store, and the installed games stay on the PC.

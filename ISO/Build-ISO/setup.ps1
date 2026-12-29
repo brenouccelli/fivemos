@@ -886,6 +886,16 @@ else {
     else { Write-Host 'AVISO: o Remote Desktop Connection continua em Apps & features' -ForegroundColor Yellow }
 }
 
+# Background apps: all blocked, by request, also the ones installed later. It is the Windows policy on "Force deny", which has
+# a list of exceptions: only the search is on it (written first, so that it is never blocked). Here too, and not only in
+# extras.cmd, because the extras of the ISOs made before delete the policy. Takes effect on the restart
+$fundo = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy'; Chave $fundo
+New-ItemProperty $fundo -PropertyType MultiString -Value @('Microsoft.Windows.Search_cw5n1h2txyewy') -Force -Name LetAppsRunInBackground_ForceAllowTheseApps | Out-Null
+New-ItemProperty $fundo -PropertyType DWord -Value 2 -Force -Name LetAppsRunInBackground | Out-Null
+$fv = Get-ItemProperty $fundo
+if ($fv.LetAppsRunInBackground -eq 2 -and $fv.LetAppsRunInBackground_ForceAllowTheseApps) { Write-Host "Apps em segundo plano: bloqueados, menos $($fv.LetAppsRunInBackground_ForceAllowTheseApps)" }
+else { Write-Host 'AVISO: os apps em segundo plano nao foram bloqueados' -ForegroundColor Yellow }
+
 # Start search: its list of apps is updated by background tasks, so the main switch of the background apps is on (FiveMExtras
 # of the ISOs made before turned it off, and the search did not find the apps installed later). At the next login the list
 # made so far is deleted, once, and Windows makes a new one with everything.

@@ -11,7 +11,9 @@ $pasta = "$env:windir\SystemApps\Microsoft.Windows.Search_cw5n1h2txyewy"
 if ((Test-Path "$pasta\SearchApp.exe.off") -and -not (Test-Path "$pasta\SearchApp.exe")) { Rename-Item "$pasta\SearchApp.exe.off" 'SearchApp.exe' }
 $cv = 'HKCU:\Software\Microsoft\Windows\CurrentVersion'
 $pol = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy'
-Remove-ItemProperty $pol -Name LetAppsRunInBackground -ErrorAction SilentlyContinue
+# (with the search on its list of exceptions, as in the newest ISOs, the policy does not break it and stays)
+$livre = @((Get-ItemProperty $pol -ErrorAction SilentlyContinue).LetAppsRunInBackground_ForceAllowTheseApps) -contains 'Microsoft.Windows.Search_cw5n1h2txyewy'
+if (-not $livre) { Remove-ItemProperty $pol -Name LetAppsRunInBackground -ErrorAction SilentlyContinue }
 foreach ($v in @("$cv\BackgroundAccessApplications", 'GlobalUserDisabled', 0),
                @("$cv\Search", 'BackgroundAppGlobalToggle', 1),
                @("$cv\Search", 'BingSearchEnabled', 0),
@@ -51,7 +53,7 @@ foreach ($d in "$env:windir\WindowsUltraLite", "$env:windir\Setup\Scripts") {
 }
 
 # Check
-$ok = (Test-Path "$pasta\SearchApp.exe") -and $null -eq (Get-ItemProperty $pol -ErrorAction SilentlyContinue).LetAppsRunInBackground
+$ok = (Test-Path "$pasta\SearchApp.exe") -and ($livre -or $null -eq (Get-ItemProperty $pol -ErrorAction SilentlyContinue).LetAppsRunInBackground)
 Write-Host ''
 Write-Host "Start menu / Search:        $(if ($ok) { 'fixed' } else { 'NOT fixed (SearchApp.exe not found or policy stuck)' })"
 $ok2 = (Get-ItemProperty "$svc\cbdhsvc" -ErrorAction SilentlyContinue).Start -eq 3

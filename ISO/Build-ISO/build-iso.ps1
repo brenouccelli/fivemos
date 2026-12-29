@@ -761,10 +761,13 @@ foreach ($e in Get-WindowsImage -ImagePath $wim) {
             if ($fora.Count) { $avisos += "part of the registry of v4 was not saved in the ISO: $($fora -join ', ')"; Write-Host "  NOTE: $($avisos[-1])" -ForegroundColor Yellow }
         }
         # 1) Start menu and search (same as the fix)
-        RegX 'delete "HKLM\ISO_SW\Policies\Microsoft\Windows\AppPrivacy" /v LetAppsRunInBackground /f'
-        # Background apps: main switch ON, the Windows default. The Start search updates its list of apps with background
-        # tasks (AppProviderTask): with the switch off it did not find what was installed later. The apps of the ISO are
-        # turned off one by one by FiveMExtras.
+        # Background apps: all blocked, by request, also the ones installed later, through the Windows policy. Only the
+        # search stays on its list of exceptions, which goes first: it updates its list of apps with background tasks
+        # (AppProviderTask), and with the main switch off it did not find what was installed later. So that switch stays
+        # ON, the Windows default.
+        $fundo = @('add "HKLM\ISO_SW\Policies\Microsoft\Windows\AppPrivacy" /v LetAppsRunInBackground_ForceAllowTheseApps /t REG_MULTI_SZ /d Microsoft.Windows.Search_cw5n1h2txyewy /f',
+                   'add "HKLM\ISO_SW\Policies\Microsoft\Windows\AppPrivacy" /v LetAppsRunInBackground /t REG_DWORD /d 2 /f')
+        $fundo | ForEach-Object { RegX $_ }
         RegX "add `"$cv\BackgroundAccessApplications`" /v GlobalUserDisabled /t REG_DWORD /d 0 /f"
         RegX "add `"$cv\Search`" /v BackgroundAppGlobalToggle /t REG_DWORD /d 1 /f"
         RegX "add `"$cv\Search`" /v BingSearchEnabled /t REG_DWORD /d 0 /f"
@@ -919,6 +922,10 @@ foreach ($e in Get-WindowsImage -ImagePath $wim) {
             @{ Nome = 'list of apps of the search'
                Ok   = { (Get-ItemProperty 'HKLM:\ISO_DEF\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications' -ErrorAction SilentlyContinue).GlobalUserDisabled -eq 0 }
                Reg  = @("add `"$cv\BackgroundAccessApplications`" /v GlobalUserDisabled /t REG_DWORD /d 0 /f") },
+            @{ Nome = 'background apps blocked'
+               Ok   = { $p = Get-ItemProperty 'HKLM:\ISO_SW\Policies\Microsoft\Windows\AppPrivacy' -ErrorAction SilentlyContinue
+                        $p.LetAppsRunInBackground -eq 2 -and @($p.LetAppsRunInBackground_ForceAllowTheseApps) -contains 'Microsoft.Windows.Search_cw5n1h2txyewy' }
+               Reg  = $fundo },
             @{ Nome  = "Edge and Edge Update out (registry: $($edgeAchados.Count) items)"
                Ok    = { -not @(RestosEdge).Count }
                Reg   = @(RestosEdge)

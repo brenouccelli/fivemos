@@ -367,21 +367,19 @@ reg add "HKCU\Control Panel\Desktop" /v WallPaper /t REG_SZ /d "" /f >nul 2>&1
 reg add "HKCU\Control Panel\Colors" /v Background /t REG_SZ /d "0 0 0" /f >nul 2>&1
 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Wallpapers" /v BackgroundType /t REG_DWORD /d 1 /f >nul 2>&1
 del /f /q "%APPDATA%\Microsoft\Windows\Themes\TranscodedWallpaper" >nul 2>&1
-:: Background apps: turned off one by one, except the search and the "Windows Feature Experience Pack" of Win+Shift+S.
-:: The main switch stays on, for the search (section 9). Only the apps that exist in this ISO (Build-ISO removes the Store apps: Photos, Xbox, Camera, Calculator...).
-for %%a in (windows.immersivecontrolpanel_cw5n1h2txyewy Microsoft.Windows.SecHealthUI_cw5n1h2txyewy Microsoft.MicrosoftEdge_8wekyb3d8bbwe Microsoft.Windows.ContentDeliveryManager_cw5n1h2txyewy) do (
-    reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications\%%a" /v Disabled /t REG_DWORD /d 1 /f >nul 2>&1
-    reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications\%%a" /v DisabledByUser /t REG_DWORD /d 1 /f >nul 2>&1
-)
+:: Background apps: all blocked, by request, also the ones installed later. Only the Start search stays on the list of
+:: exceptions, which goes first: it updates its list of apps with background tasks, and blocked it did not find what was
+:: installed later.
+set "FUNDO=HKLM\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy"
+reg add "%FUNDO%" /v LetAppsRunInBackground_ForceAllowTheseApps /t REG_MULTI_SZ /d "Microsoft.Windows.Search_cw5n1h2txyewy" /f >nul 2>&1
+reg add "%FUNDO%" /t REG_DWORD /d 2 /f /v LetAppsRunInBackground >nul 2>&1
 
 :: ------------------------------------------------------------------ 9. Makes sure of the ISO's fixes (last, so that
 :: nothing above undoes them)
 echo - Conferindo Menu Iniciar, pesquisa, segundo plano, print, cores, modo de energia e indexador...
 >"%PROG%" echo 95 Conferindo Menu Iniciar, pesquisa, print, cores, energia e indexador...
-:: Start search
-reg delete "HKLM\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy" /v LetAppsRunInBackground /f >nul 2>&1
-:: Background apps: main switch on (Windows default), because the Start search updates its list of apps with background
-:: tasks. With it off, the search did not find what was installed later. The apps are off one by one, in section 8.
+:: Start search: the two switches of the background apps at the Windows default, or it does not use its background tasks.
+:: The apps are blocked by the policy of section 8.
 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications" /v GlobalUserDisabled /t REG_DWORD /d 0 /f >nul 2>&1
 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Search" /v BackgroundAppGlobalToggle /t REG_DWORD /d 1 /f >nul 2>&1
 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Search" /v BingSearchEnabled /t REG_DWORD /d 0 /f >nul 2>&1

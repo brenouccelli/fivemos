@@ -35,11 +35,10 @@ show up there: "pronto" = done, "AVISO" = warning.
 5) Taskbar without the "Meet Now" button and without the search button/box (search still works: open
    Start and type)
 6) Wallpaper: solid black
-7) Background apps: off one by one for the apps that come in the ISO. The main switch is ON again
-   (Windows default): it was off up to v4, and then the Start search did not find the apps installed
-   after the first login, because it updates its list with background tasks. Store apps installed
-   later can run in the background; normal programs never depended on this. Camera at the Windows
-   default (item 58). For a Windows already installed: Fixes-and-tests\Fix Start search.bat.
+7) Background apps: all blocked, also the ones installed later (item 109). Only the Start search is
+   free: up to v4 the main switch was off, and then the search did not find the apps installed after
+   the first login, because it updates its list with background tasks. Normal programs never
+   depended on this. Camera at the Windows default (item 58).
 8) Programs: each one is installed only ONCE:
    - Visual C++ 2015-2022: SetupComplete of the ISO (before the first login)
    - 7-Zip, K-Lite (Media Player Classic), Chrome, Steam, Discord and Rockstar Games Launcher:
@@ -812,9 +811,10 @@ show up there: "pronto" = done, "AVISO" = warning.
   rate" (CursorBlinkRate = -1). Set on the first login.
 95) Start search finds every app (by request; the cause is in item 7). Besides the switch, the list
   made during the installation is deleted once, at the login after the restart, and Windows makes a
-  new one (FiveMExtras\first-login.ps1, log in %LOCALAPPDATA%\FivemOS-first-login.txt).
-  Update-Portuguese-ISO.bat puts only setup.ps1 and four small scripts, with this fix and items 96
-  to 102, in the newest "Fivem OS v4 PT-BR (N).iso" (the one with the Calculator, item 93) and makes
+  new one (FiveMExtras\first-login.ps1, log in %LOCALAPPDATA%\FivemOS-first-login.txt). For a
+  Windows already installed: Fixes-and-tests\Fix Start search.bat.
+  Update-Portuguese-ISO.bat puts only setup.ps1 and five small scripts, with this fix and items 96
+  to 109, in the newest "Fivem OS v4 PT-BR (N).iso" (the one with the Calculator, item 93) and makes
   the next number next to it. The Windows image inside stays the same, so it takes little time.
 96) The choice window opens 3 seconds after the login (by request; it used to wait 10), its task
   runs at normal priority, and what it compiled at each opening is now ready since the installation.
@@ -863,6 +863,14 @@ show up there: "pronto" = done, "AVISO" = warning.
     HKLM\SYSTEM\CurrentControlSet\Services\Tcpip6\Parameters and restart;
   - an account created later gets the right icons in the Start search too (IconsOnly 0 in the default
     profile, as in the first account).
+109) Background apps blocked completely (by request), also the ones installed later: the policy "Let
+  Windows apps run in the background" is on "Force deny" (LetAppsRunInBackground = 2), with only the
+  Start search on its list of exceptions (LetAppsRunInBackground_ForceAllowTheseApps), so that it
+  goes on finding the apps installed later (item 7). In Settings > Privacy > Background apps
+  everything shows off and locked. Store apps give no notice while they are closed; normal programs
+  (Chrome, Discord, Steam, FiveM) are not affected. To undo it: delete the two values in
+  HKLM\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy and restart. For a Windows already installed:
+  Fixes-and-tests\Turn off background apps.bat.
 
 
 WHAT WENT IN (Renan Filg v10.5.6 + GGOS 0.9.4 + Memory.7z)
@@ -898,8 +906,8 @@ CONFLICTS FOUND AND HOW THEY WERE SOLVED
 ----------------------------------------
 - Renan v10 turns off "background apps" (LetAppsRunInBackground=2, GlobalUserDisabled=1,
   BackgroundAppGlobalToggle=0). The policy (=2) and the search switch (=0) BREAK the Start menu
-  search, and the main switch (=1) stops its list of apps from being updated. -> None went in
-  (item 7).
+  search, and the main switch (=1) stops its list of apps from being updated. -> Only the policy
+  went in, with the search on its list of exceptions (item 109).
 - Renan v10 turns on "Memory Integrity" (HVCI) and at the same time turns off the hypervisor in
   bcdedit. The two do not work together, and HVCI lowers FPS. -> HVCI NOT applied.
 - Renan v10 turns off the "fullscreen optimizations" of the whole Windows

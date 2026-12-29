@@ -37,14 +37,15 @@ Criar-Tarefa 'FiveM OS Inicializacao' 'startup.ps1' $true 'Inicializacao'
 Criar-Tarefa 'FiveM OS Rede' 'network.ps1' $false 'Rede'
 Criar-Tarefa 'FiveM OS USB' 'usb.ps1' $false 'USB'
 
-# Choice window (by request): opens right at the login, without waiting (it used to wait 10 seconds and looked like a stray
-# message) and at normal priority (4; the default of a task is 7, below normal, also on the disk), on the user's screen and already as administrator, to
+# Choice window (by request): opens 3 seconds after the login, when the PowerShell window of the first login is already gone
+# (it used to wait 10 seconds and looked like a stray message), and at normal priority (4; the default of a task is 7, below normal, also on the disk), on the user's screen and already as administrator, to
 # turn the services on without another prompt. It asks nothing before the installation ends, and deletes this task after
 # the choice (choice.ps1).
 $nome = 'FiveM OS Escolha'
 try {
     $eu = [Security.Principal.WindowsIdentity]::GetCurrent().Name
     $gat = New-ScheduledTaskTrigger -AtLogOn -User $eu
+    $gat.Delay = 'PT3S'
     Register-ScheduledTask -TaskName $nome -Action (New-ScheduledTaskAction -Execute "$env:SystemRoot\System32\wscript.exe" -Argument "//B //Nologo $fmApps\quiet.vbs choice") -Trigger $gat -Principal (New-ScheduledTaskPrincipal -UserId $eu -LogonType Interactive -RunLevel Highest) -Settings (New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -Priority 4 -ExecutionTimeLimit ([TimeSpan]::Zero)) -Force -ErrorAction Stop | Out-Null
     "Janela de escolha: tarefa `"$nome`" criada (abre no primeiro login depois da instalacao)"
 } catch { "AVISO: a tarefa `"$nome`" nao foi criada: $($_.Exception.Message)" }

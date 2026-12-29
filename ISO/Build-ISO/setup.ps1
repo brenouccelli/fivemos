@@ -682,6 +682,37 @@ if ($fmPre) {
         Write-Host '  FiveM: veio no download adiantado'
     } catch { Write-Host "  (download adiantado do FiveM: $($_.Exception.Message))" -ForegroundColor DarkYellow }
 }
+# The FiveM.exe of the download page is from 2023, with the old orange icon, and only changes itself for the current one when
+# it is opened. Here the current one comes right away, from the same place where FiveM.exe looks for it: the header of the
+# version in use gives its SHA-256, and the file (.xz) is next to the others. If anything fails, the one from 2023 stays.
+function FiveMAtual([string]$destino) {
+    $curl = "$env:SystemRoot\System32\curl.exe"
+    $tmp = Join-Path $env:TEMP 'FiveMOS-fivem'
+    try {
+        if (-not (Test-Path -LiteralPath $curl)) { throw 'o Windows nao tem o curl.exe' }
+        $sz = @("$env:ProgramW6432\7-Zip\7z.exe", "$env:ProgramFiles\7-Zip\7z.exe") | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
+        if (-not $sz) { throw 'o 7-Zip nao esta instalado' }
+        Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
+        New-Item -ItemType Directory -Force -Path $tmp -ErrorAction Stop | Out-Null
+        $base = 'https://content.cfx.re/updates'
+        $opcoes = '-f', '-s', '--ssl-no-revoke', '--connect-timeout', '15', '--retry', '2'
+        & $curl @opcoes --max-time 60 -D "$tmp\cab.txt" -o "$tmp\versao.txt" "$base/heads/fivereborn/production"
+        $m = [regex]::Match([string](Get-Content -LiteralPath "$tmp\cab.txt" -Raw -ErrorAction SilentlyContinue), '(?im)^x-amz-meta-bootstrap-object:\s*([0-9a-f]{64})\s*$')
+        if (-not $m.Success) { throw 'o servidor nao respondeu qual e a versao atual' }
+        $h = $m.Groups[1].Value.ToLowerInvariant()
+        & $curl @opcoes --max-time 300 -o "$tmp\FiveM.exe.xz" "$base/$($h.Substring(0, 2))/$($h.Substring(2, 2))/$h.xz"
+        if ($LASTEXITCODE -ne 0) { throw "o curl parou com o codigo $LASTEXITCODE" }
+        & $sz x -y "-o$tmp" "$tmp\FiveM.exe.xz" | Out-Null
+        if (-not (Test-Path -LiteralPath "$tmp\FiveM.exe")) { throw 'o arquivo nao abriu' }
+        if ((Get-FileHash -LiteralPath "$tmp\FiveM.exe" -Algorithm SHA256).Hash -ne $h) { throw 'o arquivo baixado nao confere' }
+        New-Item -ItemType Directory -Force -Path (Split-Path $destino) -ErrorAction Stop | Out-Null
+        Move-Item -LiteralPath "$tmp\FiveM.exe" -Destination $destino -Force -ErrorAction Stop
+        Write-Host "  FiveM: versao atual ($((Get-Item -LiteralPath $destino).VersionInfo.FileVersion)), com o icone novo"
+    } catch { Write-Host "  AVISO: FiveM: ficou o da pagina de download, que se atualiza ao abrir ($($_.Exception.Message))" -ForegroundColor Yellow }
+    finally { Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue }
+}
+# (never over a FiveM that was already opened: that one updates itself)
+if (-not (Test-Path "$env:LOCALAPPDATA\FiveM\FiveM.app\CoreRT.dll")) { FiveMAtual "$env:LOCALAPPDATA\FiveM\FiveM.exe" }
 if (Test-Path "$pasta\rockstar-fivem.ps1") { & "$pasta\rockstar-fivem.ps1" }
 
 # 6) Less RAM in use when idle, and the tweaks from Memory, RenanFilg and GGOS that help (they take effect after a
@@ -694,7 +725,7 @@ Progresso 30 'Tweaks (Memory, Renan Filg, GGOS)...'
 # 7) FiveMExtras (it used to run in a second window). It writes its own progress to the same file (34 to 96%).
 # Update-Portuguese-ISO.bat does not open the image: the files that changed come loose here and replace the ones of the image
 if (Test-Path "$pasta\FiveMExtras") { Copy-Item "$pasta\FiveMExtras\*" 'C:\Windows\FiveMExtras' -Recurse -Force }
-Copy-Item 'C:\Windows\FiveMExtras\first-login.ps1', 'C:\Windows\FiveMExtras\hide-start.ps1' $pasta -Force -ErrorAction SilentlyContinue
+Copy-Item 'C:\Windows\FiveMExtras\first-login.ps1' $pasta -Force -ErrorAction SilentlyContinue
 $x = 'C:\Windows\FiveMExtras\extras.cmd'
 if (Test-Path $x) {
     Progresso 33 'FiveMExtras: comecando...'
@@ -775,10 +806,6 @@ if (Test-Path "$pasta\first-login.ps1") {
 } else { Write-Host 'AVISO: faltou o first-login.ps1' -ForegroundColor Yellow }
 # The choice window opens faster when what it compiles is already done
 if (Test-Path "$env:SystemRoot\FiveMApps\choice.ps1") { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:SystemRoot\FiveMApps\choice.ps1" -Preparar }
-
-# "Windows Backup" and "Settings" out of the list of apps of Start (by request)
-Progresso 98 'Tirando o Backup do Windows e as Configuracoes do Iniciar...'
-if (Test-Path "$pasta\hide-start.ps1") { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$pasta\hide-start.ps1" | ForEach-Object { Write-Host "Iniciar: $_" } }
 
 # 9) Finish
 Progresso 99 'Finalizando...'

@@ -183,7 +183,7 @@ show up there: "pronto" = done, "AVISO" = warning.
 34) Windows Backup and Settings in the Start menu: they stay there, as in the normal Windows
    (decided after build -11). The mark in the app database of the image (the way of builds -7 and
    -8) did not work and is gone from Build-ISO; the way of builds -9 to -11 did not work either and
-   is gone from setup.ps1 (item 43). New attempt: item 99.
+   is gone from setup.ps1 (item 43).
 35) File Explorer: Documents and Videos in Quick access stay at the Windows default (by choice,
    after testing build -8). The attempt to remove them is gone: item 40. New attempt: item 98.
 36) First login in a single window (by request): there used to be two at the same time (the
@@ -813,10 +813,10 @@ show up there: "pronto" = done, "AVISO" = warning.
 95) Start search finds every app (by request; the cause is in item 7). Besides the switch, the list
   made during the installation is deleted once, at the login after the restart, and Windows makes a
   new one (FiveMExtras\first-login.ps1, log in %LOCALAPPDATA%\FivemOS-first-login.txt).
-  Update-Portuguese-ISO.bat puts only setup.ps1 and five small scripts, with this fix and items 96
-  to 100, in the newest "Fivem OS v4 PT-BR (N).iso" (the one with the Calculator, item 93) and makes
+  Update-Portuguese-ISO.bat puts only setup.ps1 and four small scripts, with this fix and items 96
+  to 102, in the newest "Fivem OS v4 PT-BR (N).iso" (the one with the Calculator, item 93) and makes
   the next number next to it. The Windows image inside stays the same, so it takes little time.
-96) The choice window opens right at the login (by request): the 10-second wait is gone, its task
+96) The choice window opens 3 seconds after the login (by request; it used to wait 10), its task
   runs at normal priority, and what it compiled at each opening is now ready since the installation.
 97) File Explorer with "Hidden items" checked (by request). The protected files of Windows stay
   hidden.
@@ -824,17 +824,19 @@ show up there: "pronto" = done, "AVISO" = warning.
   installation, first-login.ps1 asks Explorer itself to unpin Documents and to remove Videos. The
   attempts of builds -7 and -8 (item 40) did not work; if this one does not either, everything stays
   as Windows brings it, and the log above says so.
-99) Windows Backup and Settings out of the list of apps of Start (by request): hide-start.ps1 marks
-  each one as an internal app and registers it with a higher version number, which is what the
-  attempt of builds -9 to -11 lacked. Nothing is uninstalled: Settings opens with the gear and Win+I,
-  and Win+Shift+S is in the same package as Windows Backup: test both in the VM. If Windows refuses,
-  the original goes back (setup-log.txt says so).
+99) Windows Backup and Settings in Start: a second attempt to take them out of the list of apps (the
+  mark of the internal apps with a higher version number) did not work either, and its script is
+  gone, by request. Both stay as in the normal Windows.
 100) Calculator without an update stuck in Start: the tasks that ask for updates of the Store apps
   are off, like the service that does them (cleanup.cmd checks it at every boot).
 101) Icons of the Store apps in the Start search (Settings, NVIDIA Control Panel, Claude...): the
   visual effects turned thumbnails off ("Show thumbnails instead of icons"), and the search then
   showed the icon of a picture file for them. Thumbnails are on now, so folders with pictures and
   videos show them too. For a Windows already installed: Fixes-and-tests\Fix Start search.bat.
+102) FiveM already in its current version, with the new icon (by request): the FiveM.exe of the download
+  page is from 2023, with the orange icon, and only changes itself when it is opened. The first
+  login now downloads the current one from FiveM's own server and checks its SHA-256. If that fails,
+  the one from the download page stays (setup-log.txt says so).
 
 
 WHAT WENT IN (Renan Filg v10.5.6 + GGOS 0.9.4 + Memory.7z)

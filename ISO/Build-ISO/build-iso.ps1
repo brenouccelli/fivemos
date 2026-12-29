@@ -64,7 +64,7 @@ if ($Portugues) {
     }
 }
 # files of FiveMExtras that changed since the image was made: they go loose in the ISO and setup.ps1 puts them in place
-$soltos = 'choice.ps1', 'tasks.ps1', 'first-login.ps1', 'hide-start.ps1', 'cleanup.cmd'
+$soltos = 'choice.ps1', 'tasks.ps1', 'first-login.ps1', 'cleanup.cmd'
 if ($SoSetup) {
     foreach ($n in $soltos) { if (-not (Test-Path "$PSScriptRoot\FiveMExtras\$n")) { Write-Host "FiveMExtras\$n is missing: extract the whole zip." -ForegroundColor Red; exit 1 } }
     . "$PSScriptRoot\portuguese.ps1"
@@ -362,6 +362,8 @@ if ($SoSetup) {
     Copy-Item "$PSScriptRoot\setup.ps1" $sp -Force
     if ((Get-FileHash -LiteralPath $sp).Hash -ne (Get-FileHash -LiteralPath "$PSScriptRoot\setup.ps1").Hash) { throw "Could not replace $sp" }
     $dx = Join-Path (Split-Path $sp) 'FiveMExtras'
+    # (only the ones of now: what an earlier update left there goes out)
+    if (Test-Path -LiteralPath $dx) { Remove-Item -LiteralPath $dx -Recurse -Force }
     New-Item -ItemType Directory -Force $dx | Out-Null
     foreach ($n in $soltos) {
         Copy-Item "$PSScriptRoot\FiveMExtras\$n" $dx -Force

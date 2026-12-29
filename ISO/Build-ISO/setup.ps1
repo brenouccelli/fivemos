@@ -698,7 +698,7 @@ $naLista = { @(foreach ($u in 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\U
     Get-ChildItem $u -ErrorAction SilentlyContinue | Where-Object {
         # in Portuguese it has another name, but the same key (mstsc-...)
         $dn = (Get-ItemProperty $_.PSPath -ErrorAction SilentlyContinue).DisplayName
-        $dn -eq 'Remote Desktop Connection' -or ($dn -and $_.PSChildName -like 'mstsc-*') } }).Count }
+        $dn -eq 'Remote Desktop Connection' -or $_.PSChildName -like 'mstsc-*' } }).Count }
 if (-not (Test-Path $rdc)) { Write-Host 'Remote Desktop Connection: ja nao estava no Windows' }
 elseif (-not (& $naLista)) { Write-Host 'Remote Desktop Connection: nao aparece em Apps & features (nada para tirar)' }
 else {

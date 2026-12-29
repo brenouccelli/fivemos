@@ -791,6 +791,9 @@ show up there: "pronto" = done, "AVISO" = warning.
     taken by comparing the original English ISO with v4: 17 parts of Windows, 9 features, all the
     Store apps, the folders of WinSxS that only updates use and 83 registry values. After it, the
     same steps as always. The lists are in portuguese.ps1.
+  - Also out, found when the first Portuguese ISO came out with 1.70 GB: the virus definitions of
+    Defender and Application Guard (about 175 MB) and the OneDrive shortcut, which v4 does not have.
+    Remote Desktop Connection goes out of the image itself (by request).
   - From "Fivem OS v4.iso" come the scripts and the answers of the installation, now with the
     installer and Windows in Portuguese.
   - Scripts that depended on English work in both languages now: the devices that go off (item 72
@@ -800,7 +803,8 @@ show up there: "pronto" = done, "AVISO" = warning.
     removal stays pending, it stops, because that ISO would not install.
   - The voice of Windows is Maria, in Portuguese (by request), and it is the default one: /tts reads
     with it. v4 in English has only Zira. It takes about 43 MB of disk and no RAM while it is quiet.
-  - Not tested in a real Windows yet: test it in a virtual machine first.
+  - The first one was built and installed in a virtual machine in December 2026. Test each new ISO
+    there first.
 
 
 WHAT WENT IN (Renan Filg v10.5.6 + GGOS 0.9.4 + Memory.7z)

@@ -1018,6 +1018,7 @@ foreach ($e in Get-WindowsImage -ImagePath $wim) {
                 Where-Object { $_.Name -match ($escrita + '\.mui$') }))
         '.NET NativeImages (except those of PowerShell)' = $niSai
     }
+    if ($Portugues) { foreach ($k in $cortesPortugues.Keys) { $cortes[$k] = $cortesPortugues[$k] } }
     $menos = [int64]0; $sobrou = @()
     foreach ($k in $cortes.Keys) {
         $antes = [int64]0; $depois = [int64]0

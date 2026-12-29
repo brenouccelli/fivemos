@@ -24,6 +24,17 @@ $recursosSaem = 'MicrosoftWindowsPowerShellV2', 'MicrosoftWindowsPowerShellV2Roo
 #    Visual C++). The other ones hold the copies that updates and optional features use. Windows itself runs from System32.
 $sxsPortugues = '^(amd64|x86)_(microsoft-windows-(servicingstack|s\.\.(cingstack|gstack|ingstack|ngstack|stack))[-._]|microsoft\.(vc80|vc90)\.crt_|microsoft\.windows\.(common-controls|c\.\.-controls\.resources|gdiplus|isolationautomation|i\.\.utomation\.proxystub)_)'
 
+# 4) Loose files that v4 does not have and that no package takes with it: the virus definitions of Defender and the image
+#    of Application Guard (about 175 MB that do not compress), and the OneDrive shortcut of Start. Remote Desktop
+#    Connection goes out here too (by request): its uninstaller, at the first login, did not take it out in Portuguese.
+$cortesPortugues = [ordered]@{
+    'virus definitions of Defender' = @('Default', 'Backup', 'NisBackup', 'Updates' | ForEach-Object { "ProgramData\Microsoft\Windows Defender\Definition Updates\$_" })
+    'Application Guard' = @('Windows\Containers\WindowsDefenderApplicationGuard.wim', 'Windows\Containers\serviced')
+    'OneDrive shortcut' = @('Users\Default\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\OneDrive.lnk')
+    'Remote Desktop Connection' = @('Windows\System32\mstsc.exe', 'Windows\SysWOW64\mstsc.exe',
+        'ProgramData\Microsoft\Windows\Start Menu\Programs\Accessories\Remote Desktop Connection.lnk')
+}
+
 # ---------- Choosing the two ISOs ----------
 # Reads sources\lang.ini of an ISO, without extracting the rest: '' if it could not
 function IdiomaDaIso($arq) {
@@ -356,6 +367,16 @@ function RegistroDaBase {
         $k = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey('ISO_DEF\Software\Microsoft\Windows\CurrentVersion\Run', $true)
         if ($k) { $k.DeleteValue('OneDriveSetup', $false); $k.Close() }
     } catch { }
+    # Remote Desktop Connection out of the list of programs (its files go out in $cortesPortugues)
+    $un = 'ISO_SW\Microsoft\Windows\CurrentVersion\Uninstall'
+    $naLista = {
+        $k = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey($un)
+        if ($k) { $k.GetSubKeyNames() | Where-Object { $_ -like 'mstsc-*' }; $k.Close() }
+    }
+    foreach ($n in @(& $naLista)) {
+        try { [Microsoft.Win32.Registry]::LocalMachine.DeleteSubKeyTree("$un\$n") } catch { RegComoSistema @("delete `"HKLM\$un\$n`" /f") }
+    }
+    if (@(& $naLista).Count) { 'Remote Desktop Connection in the list of programs' }
     $faltam = @(ItensRegistro | Where-Object { -not (ValorCerto $_) })
     if ($faltam.Count) {
         RegComoSistema @($faltam | ForEach-Object { "add `"HKLM\$($_.Hive)\$($_.Chave)`" /v `"$($_.Nome)`" /t $($_.Tipo) /d `"$($_.Dado.Replace('"', '\"'))`" /f" })

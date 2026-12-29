@@ -760,7 +760,7 @@ body:has(.cube) {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: var(--button) url(../img/arrow.svg?v=25) center / 20px no-repeat;
+  background: var(--button) url(../img/arrow.svg?v=26) center / 20px no-repeat;
   transition: background-color .2s;
 }
 
@@ -1062,7 +1062,7 @@ body:has(.cube) {
 }
 
 .windows-11,
-main:has(#windows-11:checked) :is(#iso-link, .facts:not(.windows-11), .warnings, section + section) {
+main:has(#windows-11:checked) :is(#iso-link, .facts, .warnings, section + section) {
   display: none;
 }
 
@@ -1070,8 +1070,13 @@ main:has(#windows-11:checked) .btn-download.windows-11 {
   display: inline-flex;
 }
 
-main:has(#windows-11:checked) .facts.windows-11 {
-  display: flex;
+main:has(#windows-11:checked) img.windows-11 {
+  display: block;
+  width: min(100%, 320px);
+  height: auto;
+  margin-top: 28px;
+  border-radius: 20px;
+  animation: enter .6s cubic-bezier(.2, .8, .2, 1);
 }
 
 .warnings {
@@ -1363,7 +1368,7 @@ main:has(#windows-11:checked) .facts.windows-11 {
   content: "";
   width: 24px;
   height: 24px;
-  background: url(../img/done.svg?v=25) center / contain no-repeat;
+  background: url(../img/done.svg?v=26) center / contain no-repeat;
   clip-path: inset(0 100% 0 0);
   transition: clip-path .25s .1s;
 }

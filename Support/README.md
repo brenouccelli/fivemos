@@ -28,6 +28,7 @@ To revert, run the other file of the same folder.
 | [Shell Hardware Detection](Shell%20Hardware%20Detection) | AutoPlay, the window displayed when a USB drive is connected | No |
 | [Troubleshooting](Troubleshooting) | Windows diagnostics and the Troubleshoot page, in Settings | No |
 | [UAC](UAC) | Administrator permission prompt | Yes |
+| [Valorant](Valorant) | Fix for when the game does not open or displays a VAN error: DirectX, Visual C++, the Windows protections and Vanguard. It also shows whether TPM 2.0 and Secure Boot are on | No |
 | [VPN and PPPoE](VPN%20and%20PPPoE) | Built-in Windows VPN and PPPoE connections, which ask for a username and password on the PC itself, without a router | Yes |
 | [WiFi](WiFi) | Wireless network | Yes |
 
@@ -36,6 +37,7 @@ To revert, run the other file of the same folder.
 - **Page file:** on PCs with less than 32 GB of RAM, the game may close by itself on heavy servers when the page file is disabled.
 - **Competitive mode:** it changes PcaSvc, DPS, DiagTrack, DusmSvc and BAM. DPS is also used by Troubleshooting. The Enable file also makes sure that SysMain and Prefetch, used by HDD mode, are on. The last file run applies.
 - **Fortnite:** install the game before running the Fix file, which needs the internet and takes a few minutes. The Undo file returns the protections and the page file to how Fivem OS comes. DirectX, Visual C++ and the anticheat remain installed.
+- **Valorant:** the Fix file needs the internet and takes a few minutes. When Vanguard is not working, the file removes it, and the Riot Client installs it again and asks for one more restart. TPM 2.0 and Secure Boot, which Riot requires on Windows 10 from the Ascendant rank up, are enabled in the BIOS: the file only shows whether they are on. The Undo file returns the protections to how Fivem OS comes. DirectX, Visual C++ and Vanguard remain installed.
 - **Exclusive fullscreen:** FiveM undoes this setting when it opens. There, select *Full Screen (Exclusive)* in the graphics settings of the game.
 - **Printer:** the ISO does not include the Windows printer drivers. After enabling it, install the full driver, available on the manufacturer’s website. Some models may not be compatible.
 - **Microsoft Store and Xbox:** the Enable file downloads the Store and can take up to 10 minutes. These services use more RAM. Automatic Windows updates remain disabled. The Disable file removes the Store, and the installed games stay on the PC.

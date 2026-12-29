@@ -957,14 +957,15 @@ WHAT WAS LEFT OUT (and why)
   (only for build 19042.631), the environment variables and its Start layout (empty blocks).
 - Renan: "CacheIsPowerProtected" and "Automatic Maintenance OFF" (item 46).
 - Renan v1.3.3 (old version of the same script; v10.5.6 goes in). What only it has:
-  "Hardware-accelerated GPU scheduling" on (HwSchMode=2; v10 itself removed it, so it stays at the
-  Windows default, off), the "Ultimate Performance" plan that deletes the other plans (promax stays,
+  "Hardware-accelerated GPU scheduling" on (HwSchMode=2; v10 itself removed it, but this ISO
+  already has it on, see below), the "Ultimate Performance" plan that deletes the other plans (promax stays,
   item 20), turning off "Remote Desktop Device Redirector Bus" (removed in v10), hiding 3 more pages
   of Settings (Focus Assist, Windows Update and Defender) and the ribbon of Explorer.
 - Automatic NVIDIA profile (Low Latency Mode, V-Sync, shader cache etc.): use a .nip of your own
   (item 16).
-- HAGS ("Hardware-accelerated GPU scheduling") stays at the Windows default (off): it helps on some
-  PCs and makes others worse. To try it: Settings > System > Display > Graphics settings.
+- HAGS ("Hardware-accelerated GPU scheduling") comes on (HwSchMode=2, from the first base image, kept by
+  request): it helps on some PCs and makes others worse. To turn it off: Settings > System > Display >
+  Graphics settings, then restart.
 - "Interrupt Moderation" of the network card off: the gain is almost zero, and without it the
   processor works more (Nagle came later, item 66).
 - MSI mode on the network card (item 48).
@@ -1021,7 +1022,7 @@ WHAT WAS LEFT OUT (and why)
   - Chrome, Edge, Firefox and Spotify at low priority: music and video can stutter;
   - SysMain and DiagTrack off: it goes against items 87 and 89;
   - its power plan ("Ultimate Performance"): promax stays (item 20);
-  - HAGS on: it helps on some PCs and makes others worse (see above);
+  - HAGS on: this ISO already has it on (see above);
   - repairing Windows with SFC and DISM: this slim image has no copies of the files to repair from;
   - emptying the Recycle Bin and Prefetch without asking.
 

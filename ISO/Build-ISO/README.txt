@@ -851,9 +851,9 @@ show up there: "pronto" = done, "AVISO" = warning.
   cleanup of every boot deletes, plus the logs of Windows, leftovers of updates and the page cache
   of the browsers that are closed. Logins, passwords, history, Prefetch, the event log, the Recycle
   Bin and the caches of NVIDIA, FiveM, Steam and Discord stay. Task "FiveM OS Temp".
-107) Keyboard (by request): the window of the first login also asks if it is Brazilian (ABNT2, as before)
-  or American (the 60% ones). Windows stays in Portuguese. To change it later: Settings > Time &
-  Language > Language > Portuguese > Options > Keyboards.
+107) American keyboard (by request): it comes added beside the Brazilian one, for the 60% keyboards.
+  ABNT2 stays first. Win+Space, or the POR/ENG button next to the clock, switches. To always start
+  with the American one: Settings > Time & Language > Language > Keyboard, default input method.
 
 
 WHAT WENT IN (Renan Filg v10.5.6 + GGOS 0.9.4 + Memory.7z)

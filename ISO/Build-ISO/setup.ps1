@@ -471,6 +471,26 @@ else { & $pe }
 # Less delay and fewer interruptions on the keyboard and mouse
 Progresso 11 'Teclado e mouse com menos atraso...'
 & "$pasta\entrada.ps1"
+# American keyboard (ENG) added beside the Brazilian one (by request), for the 60% keyboards without the cedilla. The
+# Brazilian one stays first, so nothing changes for whoever has an ABNT2; Win+Space or the POR/ENG button next to the
+# clock switches. Windows stays in Portuguese. If the module of Windows fails, the registry does it.
+try {
+    $idiomas = Get-WinUserLanguageList -ErrorAction Stop
+    if (@($idiomas | ForEach-Object { $_.LanguageTag }) -notcontains 'en-US') {
+        $idiomas.Add('en-US')
+        Set-WinUserLanguageList $idiomas -Force -ErrorAction Stop -WarningAction SilentlyContinue
+    }
+    if (@(Get-WinUserLanguageList | ForEach-Object { $_.LanguageTag }) -notcontains 'en-US') { throw 'o Windows nao guardou' }
+    Write-Host 'Teclado americano (ENG): adicionado'
+} catch {
+    $pre = 'HKCU:\Keyboard Layout\Preload'; Chave $pre
+    $jaTem = (Get-Item $pre).Property | Where-Object { $_ -match '^\d+$' }
+    if (@($jaTem | ForEach-Object { (Get-ItemProperty $pre).$_ }) -notcontains '00000409') {
+        $proximo = 1 + [int](@($jaTem | ForEach-Object { [int]$_ }) | Measure-Object -Maximum).Maximum
+        Set-ItemProperty $pre "$proximo" '00000409' -Type String
+    }
+    Write-Host "Teclado americano (ENG): adicionado pelo registro ($($_.Exception.Message))"
+}
 # Boot without the logo and without texts (keeps the spinning dots)
 Progresso 12 'Boot sem logo...'
 foreach ($c in 'custom:16000067', 'custom:16000068') { bcdedit /set "{globalsettings}" $c true 2>$null | Out-Null }

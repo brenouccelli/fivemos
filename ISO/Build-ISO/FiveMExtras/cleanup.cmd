@@ -30,6 +30,13 @@ del /f /s /q "%SYSTEMROOT%\LiveKernelReports\*.dmp" >nul 2>&1
 sc stop wuauserv >nul 2>&1
 sc config wuauserv start= disabled >nul 2>&1
 
+:: ------------------------------------------------------------------ Updates of the Store apps off
+:: Windows asked for an update of the Calculator, and the service that does it is off in this ISO: the update stayed stuck,
+:: with a bar under the Calculator in Start.
+sc stop InstallService >nul 2>&1
+sc config InstallService start= disabled >nul 2>&1
+for %%t in ("InstallService\ScanForUpdates" "InstallService\ScanForUpdatesAsUser" "InstallService\SmartRetry" "InstallService\WakeUpAndContinueUpdates" "InstallService\WakeUpAndScanForUpdates" "WindowsUpdate\Automatic App Update") do schtasks /change /tn "\Microsoft\Windows\%%~t" /disable >nul 2>&1
+
 :google
 :: ------------------------------------------------------------------ Google Updater off (by request)
 :: Same as unchecking it in Autoruns: the Google Updater services set to "Disabled" and its tasks disabled. Chrome stops

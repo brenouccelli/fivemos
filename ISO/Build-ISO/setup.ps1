@@ -405,7 +405,15 @@ $tarefas = @(
  '\Microsoft\XblGameSave\XblGameSaveTask',
  '\Microsoft\Windows\Shell\FamilySafetyMonitor',
  '\Microsoft\Windows\Shell\FamilySafetyRefreshTask',
- '\Microsoft\Windows\Windows Media Sharing\UpdateLibrary'
+ '\Microsoft\Windows\Windows Media Sharing\UpdateLibrary',
+ # updates of the Store apps: the service that does them is off, and the Calculator stayed with an update stuck in Start.
+ # Some of these only let SYSTEM turn them off: cleanup.cmd does it again at every boot
+ '\Microsoft\Windows\InstallService\ScanForUpdates',
+ '\Microsoft\Windows\InstallService\ScanForUpdatesAsUser',
+ '\Microsoft\Windows\InstallService\SmartRetry',
+ '\Microsoft\Windows\InstallService\WakeUpAndContinueUpdates',
+ '\Microsoft\Windows\InstallService\WakeUpAndScanForUpdates',
+ '\Microsoft\Windows\WindowsUpdate\Automatic App Update'
 )
 foreach ($tf in $tarefas) {
     $i = $tf.LastIndexOf('\')
@@ -444,6 +452,9 @@ Progresso 8 'Pesquisa, teclado e Assistente de Foco...'
 & "$pasta\preferencias.ps1"
 # Text cursor without blinking (by request): "None" in Keyboard Properties. -1 = does not blink
 Set-ItemProperty 'HKCU:\Control Panel\Desktop' CursorBlinkRate '-1' -Type String
+# File Explorer with "Hidden items" checked (by request). The protected files of Windows stay hidden
+$adv = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'; Chave $adv
+Set-ItemProperty $adv Hidden 1 -Type DWord
 # Apply now (the desktop is ready, so it is safe to restart Explorer)
 Progresso 9 'Aplicando (o Explorador reinicia)...'
 Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue
@@ -681,6 +692,9 @@ Progresso 30 'Tweaks (Memory, Renan Filg, GGOS)...'
 & "$pasta\tweaks.ps1"
 
 # 7) FiveMExtras (it used to run in a second window). It writes its own progress to the same file (34 to 96%).
+# Update-Portuguese-ISO.bat does not open the image: the files that changed come loose here and replace the ones of the image
+if (Test-Path "$pasta\FiveMExtras") { Copy-Item "$pasta\FiveMExtras\*" 'C:\Windows\FiveMExtras' -Recurse -Force }
+Copy-Item 'C:\Windows\FiveMExtras\first-login.ps1', 'C:\Windows\FiveMExtras\hide-start.ps1' $pasta -Force -ErrorAction SilentlyContinue
 $x = 'C:\Windows\FiveMExtras\extras.cmd'
 if (Test-Path $x) {
     Progresso 33 'FiveMExtras: comecando...'
@@ -751,18 +765,17 @@ else {
 # made so far is deleted, once, and Windows makes a new one with everything.
 $bg = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications'; Chave $bg
 Set-ItemProperty $bg GlobalUserDisabled 0 -Type DWord
-Set-Content -LiteralPath "$pasta\pesquisa.ps1" -Encoding ASCII -Value @(
-    '$p = "$env:LOCALAPPDATA\Packages\Microsoft.Windows.Search_cw5n1h2txyewy"',
-    '# the search opens again by itself and locks its files: closes it and tries again',
-    'for ($i = 0; $i -lt 20; $i++) {',
-    '    Stop-Process -Name SearchApp -Force -ErrorAction SilentlyContinue',
-    '    Remove-Item "$p\LocalState\ConstraintIndex", "$p\LocalState\DeviceSearchCache", "$p\LocalState\AppIconCache" -Recurse -Force -ErrorAction SilentlyContinue',
-    '    Remove-Item "$p\Settings\settings.dat*" -Force -ErrorAction SilentlyContinue',
-    '    if (-not (Test-Path "$p\Settings\settings.dat") -and -not (Test-Path "$p\LocalState\DeviceSearchCache")) { break }',
-    '    Start-Sleep 1',
-    '}')
-$ro = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\RunOnce'; Chave $ro
-Set-ItemProperty $ro 'FivemOSPesquisa' "powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$pasta\pesquisa.ps1`""
+# first-login.ps1 does it, and also takes Documents and Videos out of Quick access (by request; optional).
+if (Test-Path "$pasta\first-login.ps1") {
+    $ro = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\RunOnce'; Chave $ro
+    Set-ItemProperty $ro 'FivemOSPrimeiroLogin' "powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$pasta\first-login.ps1`""
+} else { Write-Host 'AVISO: faltou o first-login.ps1' -ForegroundColor Yellow }
+# The choice window opens faster when what it compiles is already done
+if (Test-Path "$env:SystemRoot\FiveMApps\choice.ps1") { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:SystemRoot\FiveMApps\choice.ps1" -Preparar }
+
+# "Windows Backup" and "Settings" out of the list of apps of Start (by request)
+Progresso 98 'Tirando o Backup do Windows e as Configuracoes do Iniciar...'
+if (Test-Path "$pasta\hide-start.ps1") { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$pasta\hide-start.ps1" | ForEach-Object { Write-Host "Iniciar: $_" } }
 
 # 9) Finish
 Progresso 99 'Finalizando...'

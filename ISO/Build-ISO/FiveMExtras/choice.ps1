@@ -9,7 +9,13 @@
 # to switch later, there is Support\Competitive mode (the two .bat files do the same as this window).
 # The task "FiveM OS Escolha" (tasks.ps1) opens it, through quiet.vbs. Log: C:\Windows\FiveMApps\choice-log.txt
 # This file has accents: keep it in UTF-8 with BOM, or Windows PowerShell shows them wrong.
+# setup.ps1 runs it once with -Preparar during the installation: it only leaves escolha.dll ready (the two Windows functions
+# used below), so that the window does not have to compile it at the login and opens faster.
+param([switch]$Preparar)
 $ErrorActionPreference = 'SilentlyContinue'
+$dll = "$env:SystemRoot\FiveMApps\escolha.dll"
+$funcoes = '[DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);'
+if ($Preparar) { Add-Type -Namespace FiveMOS -Name Escolha -MemberDefinition $funcoes -OutputAssembly $dll; exit }
 $log = "$env:SystemRoot\FiveMApps\choice-log.txt"
 function Log($t) { Add-Content -LiteralPath $log -Value "$(Get-Date -Format 'dd/MM/yyyy HH:mm:ss')  $t" }
 # the installation has not ended yet (it writes this file right before the final restart): next login
@@ -44,7 +50,8 @@ function Ativar {
 
 # ------------------------------------------------------------------ Window
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-Add-Type -Namespace FiveMOS -Name Escolha -MemberDefinition '[DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);'
+if (Test-Path -LiteralPath $dll) { Add-Type -Path $dll }
+if (-not ('FiveMOS.Escolha' -as [type])) { Add-Type -Namespace FiveMOS -Name Escolha -MemberDefinition $funcoes }
 [Windows.Forms.Application]::EnableVisualStyles()
 [Windows.Forms.Application]::SetCompatibleTextRenderingDefault($false)
 function Cor([int]$n) { [Drawing.Color]::FromArgb($n, $n, $n) }

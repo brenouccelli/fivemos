@@ -39,8 +39,8 @@
 # -Portugues). It starts from the original ISO of Microsoft in Portuguese (-IsoOriginal) and takes the scripts from the
 # highest "Fivem OS vN.iso", from v4 on. What only it does is in portuguese.ps1. Makes "Fivem OS v4 PT-BR.iso".
 #
-# Only the script of the first login (setup.ps1) changed: Update-Portuguese-ISO.bat (it runs this script with
-# -SoSetup). It takes the newest "Fivem OS vN PT-BR.iso", changes only setup.ps1 and makes a new ISO next to it. The
+# Only scripts of the first login changed: Update-Portuguese-ISO.bat (it runs this script with -SoSetup). It takes the
+# newest "Fivem OS vN PT-BR.iso", changes only setup.ps1 and the files of $soltos and makes a new ISO next to it. The
 # Windows image stays exactly the same, so it takes little time.
 param([string]$Iso = "", [string]$Work = "C:\FivemOS_build", [string]$Saida = "", [switch]$Portugues, [string]$IsoOriginal = "", [switch]$SoSetup)
 $ErrorActionPreference = 'Stop'
@@ -63,7 +63,10 @@ if ($Portugues) {
         for ($n = 2; Test-Path -LiteralPath $Saida; $n++) { $Saida = Join-Path (Split-Path (Resolve-Path $Iso).Path) "$nome ($n).iso" }
     }
 }
+# files of FiveMExtras that changed since the image was made: they go loose in the ISO and setup.ps1 puts them in place
+$soltos = 'choice.ps1', 'tasks.ps1', 'first-login.ps1', 'hide-start.ps1', 'cleanup.cmd'
 if ($SoSetup) {
+    foreach ($n in $soltos) { if (-not (Test-Path "$PSScriptRoot\FiveMExtras\$n")) { Write-Host "FiveMExtras\$n is missing: extract the whole zip." -ForegroundColor Red; exit 1 } }
     . "$PSScriptRoot\portuguese.ps1"
     if (-not $Iso) {
         $Iso = TodasAsIsos | Where-Object { $_.Name -match '^fivem\s*os\s*v\d+(?:\.\d+)? pt-br(?: ?\(\d+\))?\.iso$' } |
@@ -353,12 +356,18 @@ if ($SoSetup) {
     $sp = "$src\sources\`$OEM`$\`$`$\Setup\Scripts\setup.ps1"
     # only the ISO made with the third zip has the Calculator: its setup.ps1 is the first one with the still text cursor
     if (-not (Test-Path -LiteralPath $sp) -or -not (Select-String -LiteralPath $sp -SimpleMatch 'CursorBlinkRate' -Quiet)) {
-        Write-Host 'This ISO is older than the one with the Calculator. Leave only the newest Portuguese ISO in the folder and run this again.' -ForegroundColor Red
+        Write-Host 'This ISO is older than the one with the Calculator (Build-ISO-Portuguese-3.zip). Leave only the newest Portuguese ISO in the folder and run this again.' -ForegroundColor Red
         Remove-Item $Work -Recurse -Force; exit 1
     }
     Copy-Item "$PSScriptRoot\setup.ps1" $sp -Force
     if ((Get-FileHash -LiteralPath $sp).Hash -ne (Get-FileHash -LiteralPath "$PSScriptRoot\setup.ps1").Hash) { throw "Could not replace $sp" }
-    Write-Host '[2/2] setup.ps1 changed. The Windows image stays the same.' -ForegroundColor Green
+    $dx = Join-Path (Split-Path $sp) 'FiveMExtras'
+    New-Item -ItemType Directory -Force $dx | Out-Null
+    foreach ($n in $soltos) {
+        Copy-Item "$PSScriptRoot\FiveMExtras\$n" $dx -Force
+        if ((Get-FileHash -LiteralPath "$dx\$n").Hash -ne (Get-FileHash -LiteralPath "$PSScriptRoot\FiveMExtras\$n").Hash) { throw "Could not copy $n" }
+    }
+    Write-Host '[2/2] Scripts of the first login changed. The Windows image stays the same.' -ForegroundColor Green
     FazerIso
     Remove-Item $Work -Recurse -Force
     Write-Host "`nDONE! New ISO: $Saida" -ForegroundColor Green
@@ -385,6 +394,8 @@ function TrocarSetup($sp) {
     $d = Split-Path $sp
     Copy-Item "$PSScriptRoot\rockstar-fivem.ps1" (Join-Path $d 'rockstar-fivem.ps1') -Force
     foreach ($n in @(Get-ChildItem $d -Recurse -Filter 'Ninite.exe' -File -ErrorAction SilentlyContinue)) { Remove-Item $n.FullName -Force }
+    # left by Update-Portuguese-ISO.bat: the whole FiveMExtras goes in the image now
+    if (Test-Path "$d\FiveMExtras") { Remove-Item "$d\FiveMExtras" -Recurse -Force }
     $memDir = Join-Path (Split-Path $d) 'Memory'
     if (Test-Path $memDir) { Remove-Item $memDir -Recurse -Force }
     $spot = Join-Path $d 'Apps\Spotify-Lite.exe'
